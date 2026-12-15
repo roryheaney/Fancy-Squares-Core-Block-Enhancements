@@ -1,6 +1,5 @@
 import { InnerBlocks, useBlockProps } from '@wordpress/block-editor';
 import { useEffect, useMemo } from '@wordpress/element';
-import { useSelect } from '@wordpress/data';
 
 import CarouselInspectorControls from './carousel-inspector-controls';
 import { generateClassName } from '../../utils/helpers';
@@ -55,14 +54,6 @@ export default function Edit( props ) {
 		[ breakpoints ]
 	);
 
-	const { hasChildBlocks } = useSelect(
-		( select ) => ( {
-			hasChildBlocks:
-				select( 'core/block-editor' ).getBlockCount( clientId ) > 0,
-		} ),
-		[ clientId ]
-	);
-
 	const previewSlides = useMemo(
 		() => getPreviewSlidesToShow( slidesToShow, normalizedBreakpoints ),
 		[ slidesToShow, normalizedBreakpoints ]
@@ -109,14 +100,7 @@ export default function Edit( props ) {
 	}, [ autoplay, setAttributes, showPlayPauseButton ] );
 
 	const blockProps = useBlockProps( {
-		className: [
-			`fs-carousel-shows-${ previewSlides }-slides`,
-			hasChildBlocks
-				? 'fs-carousel-show-scrollbar'
-				: 'fs-carousel-hide-scrollbar',
-		]
-			.filter( Boolean )
-			.join( ' ' ),
+		className: `fs-carousel-shows-${ previewSlides }-slides`,
 	} );
 
 	const updateBreakpoint = ( index, updates ) => {

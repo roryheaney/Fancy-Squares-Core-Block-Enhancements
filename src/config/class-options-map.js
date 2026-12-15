@@ -1,43 +1,26 @@
-import { bleedCoverOptions } from './framework-option-sets';
+import { RESPONSIVE_BREAKPOINT_KEYS } from './breakpoints';
+import { filterTokenOptions } from './option-coverage.mjs';
 
 let classOptionsMapPromise = null;
 
 const getClassOptionsMap = ( optionsModule ) => ( {
 	display: {
-		options: optionsModule.displayOptions || [],
-	},
-	margin: {
-		options: optionsModule.marginOptions || [],
-	},
-	padding: {
-		options: optionsModule.paddingOptions || [],
+		options: filterTokenOptions(
+			optionsModule.displayOptions,
+			RESPONSIVE_BREAKPOINT_KEYS
+		),
 	},
 	position: {
-		options: optionsModule.positionOptions || [],
+		options: filterTokenOptions(
+			optionsModule.positionOptions,
+			RESPONSIVE_BREAKPOINT_KEYS
+		),
 	},
 	zindex: {
-		options: optionsModule.zindexOptions || [],
-	},
-	blendMode: {
-		options: optionsModule.blendModeOptions || [],
-	},
-	alignItems: {
-		options: optionsModule.alignItemsOptions || [],
-	},
-	selfAlignment: {
-		options: optionsModule.selfAlignmentOptions || [],
-	},
-	justifyContent: {
-		options: optionsModule.justifyContentOptions || [],
-	},
-	order: {
-		options: optionsModule.orderOptions || [],
-	},
-	gapSpacing: {
-		options: optionsModule.gapOptions || [],
-	},
-	bleedCoverOptions: {
-		options: bleedCoverOptions || [],
+		options: filterTokenOptions(
+			optionsModule.zindexOptions,
+			RESPONSIVE_BREAKPOINT_KEYS
+		),
 	},
 } );
 

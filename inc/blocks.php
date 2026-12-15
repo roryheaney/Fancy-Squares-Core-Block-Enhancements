@@ -10,18 +10,7 @@ if ( ! defined( 'FS_CORE_ENHANCEMENTS_OPTION_ENABLED_BLOCKS' ) ) {
 }
 
 function fs_core_enhancements_get_custom_blocks() {
-	$base_dir = dirname( __DIR__ );
-	$build_dir = $base_dir . '/build/blocks';
-	$src_dir = $base_dir . '/src/blocks';
-
-	$get_block_path = static function( $slug ) use ( $build_dir, $src_dir ) {
-		$build_path = $build_dir . '/' . $slug;
-		if ( file_exists( $build_path . '/block.json' ) ) {
-			return $build_path;
-		}
-
-		return $src_dir . '/' . $slug;
-	};
+	$build_dir = dirname( __DIR__ ) . '/build/blocks';
 
 	return [
 		'index-block' => [
@@ -31,7 +20,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Shows the column index inside core/columns.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'index-block' ),
+			'path' => $build_dir . '/index-block',
 		],
 		'content-wrapper' => [
 			'name' => 'fs-blocks/content-wrapper',
@@ -43,7 +32,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Adds a wrapper with selectable HTML tag and utility classes.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'content-wrapper' ),
+			'path' => $build_dir . '/content-wrapper',
 		],
 		'picture-block' => [
 			'name' => 'fs-blocks/dynamic-picture-block',
@@ -55,7 +44,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Outputs a picture element with responsive image sources.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'picture-block' ),
+			'path' => $build_dir . '/picture-block',
 		],
 		'alert' => [
 			'name' => 'fs-blocks/alert',
@@ -64,7 +53,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Bootstrap-style alert with selectable variant and spacing.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'alert' ),
+			'path' => $build_dir . '/alert',
 		],
 		'tabs-interactive' => [
 			'name' => 'fs-blocks/tabs-interactive',
@@ -76,7 +65,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Interactivity API-driven tabs with local state.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'tabs-interactive' ),
+			'path' => $build_dir . '/tabs-interactive',
 		],
 		'advanced-dropdown' => [
 			'name' => 'fs-blocks/advanced-dropdown',
@@ -88,7 +77,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'List-based dropdown navigation with per-item links and nested content.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'advanced-dropdown' ),
+			'path' => $build_dir . '/advanced-dropdown',
 		],
 		'accordion-interactive' => [
 			'name' => 'fs-blocks/accordion-interactive',
@@ -100,7 +89,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Interactivity API-driven accordion with Bootstrap 5-quality animations.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'accordion-interactive' ),
+			'path' => $build_dir . '/accordion-interactive',
 		],
 		'content-showcase' => [
 			'name' => 'fs-blocks/content-showcase',
@@ -112,7 +101,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Syncs an interactive source with a showcase gallery.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'content-showcase' ),
+			'path' => $build_dir . '/content-showcase',
 		],
 		'carousel' => [
 			'name' => 'fs-blocks/carousel',
@@ -121,7 +110,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Carousel container with optional navigation and autoplay.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'carousel' ),
+			'path' => $build_dir . '/carousel',
 		],
 		'modal' => [
 			'name' => 'fs-blocks/modal',
@@ -130,7 +119,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'Modal dialog using WordPress Interactivity API with Bootstrap 5 animations.',
 				'fancy-squares-core-enhancements'
 			),
-			'path' => $get_block_path( 'modal' ),
+			'path' => $build_dir . '/modal',
 		],
 	];
 }

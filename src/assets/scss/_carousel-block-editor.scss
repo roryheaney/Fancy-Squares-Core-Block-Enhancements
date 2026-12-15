@@ -60,21 +60,6 @@
 		}
 	}
 
-	&.fs-carousel-show-scrollbar {
-
-		> .block-editor-inner-blocks {
-
-			> .block-editor-block-list__layout {
-
-				&:focus,
-				&:hover {
-					overflow-x: auto;
-					padding-bottom: 15px;
-				}
-			}
-		}
-	}
-
 	> .components-resizable-box__container {
 
 		&::-webkit-scrollbar {

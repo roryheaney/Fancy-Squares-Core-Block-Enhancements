@@ -3,23 +3,59 @@
 ## Main Scripts
 
 - `npm run tokens`: generate token artifacts using source fallback order.
-- `npm run tokens:site`: generate tokens from `../../themes/full-site-editing-build/theme.json`.
+- `npm run tokens:site`: generate tokens from the configured theme source, using the same fallback order as `tokens`.
 - `npm run tokens:ci`: site-token generation with CI failure if missing source.
 - `npm run build`: run `tokens:site`, compile assets, remove style-entry JS stubs, run class coverage audit.
 - `npm run build:ci`: CI-safe build/token pipeline.
 - `npm run start`: watch mode (runs `tokens:site` first).
 - `npm run prune:style-stubs`: remove `frontend-styles.js` and `utilities.js` build stubs.
 - `npm run audit:class-coverage`: fail if selectable/supported classes lack CSS coverage or enqueue-family detection.
-- `npm run lint:all`: full lint pass.
+- `npm run lint:all`: source lint and core regression checks, without requiring compiled CSS.
+
+`npm run regression:gate` can start without `build/`: it lints source, builds
+assets, audits their class coverage, and runs plugin-wide regression checks.
+The artifact coverage audit runs once, after compilation. `build:ci` also keeps
+its post-build audit, and the standalone audit remains available for existing
+artifacts. Do not replace these checks with a missing-artifact skip wrapper.
+
+Custom blocks register only from compiled metadata in `build/blocks/`. Source
+files are build inputs, not a fallback for incomplete release packages. Plugin
+ZIP packaging uses `wp-scripts plugin-zip`. Before creating the archive,
+`npm run plugin-zip` checks the PHP plugin header, `readme.txt` stable tag,
+`README.md` current version and both root versions in `package-lock.json`
+against `package.json`.
 
 ## Token Source Order
 
 Token generation resolves `theme.json` from:
 
 1. `--theme-json-path`
-2. `FS_THEME_JSON_PATH`
-3. local plugin `theme.json`
-4. `data/style-tokens.default.json` fallback
+2. Exported `FS_THEME_JSON_PATH` (shell or CI)
+3. `FS_THEME_JSON_PATH` from the plugin-root `.env`
+4. local plugin `theme.json`
+5. `data/style-tokens.default.json` fallback
+
+Copy `.env.example` to `.env` in the plugin root, next to `package.json`, and set
+`FS_THEME_JSON_PATH` to the active theme's `theme.json`. Relative paths resolve
+from that directory. The token generator loads this optional file using Node's
+native loader (Node 20.12+), without replacing existing shell/CI values. The real
+`.env` is already ignored by Git; do not commit machine-specific paths or secrets.
+
+This file configures plugin token generation, not WordPress/PHP runtime settings.
+The build scripts do not hardcode a theme directory, and the Node generator does
+not query WordPress to discover the active theme. Shell exports remain supported,
+for example in PowerShell:
+
+```powershell
+$env:FS_THEME_JSON_PATH = 'C:\path\to\active-theme\theme.json'
+npm run build
+```
+
+The same environment variable is honored by `start`, `build:ci`, and
+`regression:gate`. CI requires a readable configured or plugin-local theme
+source; it does not silently use bundled defaults. Ordinary builds retain the
+documented default-token fallback. Generated source comments use portable
+labels rather than embedding theme names or developer filesystem paths.
 
 ## Theme Fields Consumed
 

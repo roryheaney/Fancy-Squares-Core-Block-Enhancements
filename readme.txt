@@ -4,7 +4,7 @@ Tags: gutenberg, blocks, interactivity, editor
 Requires at least: 6.9
 Tested up to: 6.9
 Requires PHP: 7.2.24
-Stable tag: 1.2.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,10 @@ No. Frontend runtime and styles are conditionally loaded based on rendered block
 
 == Changelog ==
 
+= 1.3.1 =
+* Added responsive Image padding and optional poster preloading for video Covers.
+* Placed Play/Pause before carousel slides and disabled autoplay, arrows and dots for fewer than two slides.
+
 = 1.2.0 =
 * Added Columns Layout Presets panel to core/columns with responsive presets (1 mobile / 2 md+, 1 mobile / 3 md+, 1 mobile / 4 md+, 1 mobile / 2 md / 4 lg+).
 * Added Reset columns action to clear applied widths and revert to default equal-width behavior.
@@ -51,4 +55,4 @@ No. Frontend runtime and styles are conditionally loaded based on rendered block
 * General audit and code quality improvements.
 
 = 1.1.8 =
-* Current stable release.
+* Stable release.

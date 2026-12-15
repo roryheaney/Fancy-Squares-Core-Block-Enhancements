@@ -2,7 +2,6 @@
 import { InspectorControls } from '@wordpress/block-editor';
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
-import { useSelect } from '@wordpress/data';
 
 import TokenFields from './TokenFields';
 import WidthControls from './WidthControls';
@@ -10,7 +9,7 @@ import SpacingControls from './SpacingControls';
 import { BLOCK_CONFIG } from '../config/blockConfig';
 
 const BlockEdit = ( props ) => {
-	const { attributes, setAttributes, name, clientId } = props;
+	const { attributes, setAttributes, name } = props;
 	const config = BLOCK_CONFIG[ name ] || {};
 	const dropdownConfig = config.dropdown || {};
 	const hasClassOptions =
@@ -24,20 +23,6 @@ const BlockEdit = ( props ) => {
 	);
 	const uniqueDropdownValue = attributes[ dropdownConfig.attributeKey ];
 	const [ showValues, setShowValues ] = useState( false );
-
-	const { parent, parentAtts } = useSelect(
-		( select ) => ( {
-			parent: select( 'core/block-editor' ).getBlockParents( clientId ),
-			parentAtts: select( 'core/block-editor' ).getBlockAttributes(
-				select( 'core/block-editor' ).getBlockParents( clientId )[ 0 ]
-			),
-		} ),
-		[ clientId ]
-	);
-
-	const isBootstrap =
-		parentAtts?.className &&
-		parentAtts.className.includes( 'is-style-bootstrap' );
 
 	return (
 		<InspectorControls>
@@ -140,9 +125,6 @@ const BlockEdit = ( props ) => {
 			<WidthControls
 				attributes={ attributes }
 				setAttributes={ setAttributes }
-				isBootstrap={ isBootstrap }
-				parent={ parent }
-				parentAtts={ parentAtts }
 				config={ config }
 			/>
 			{ showPaddingControls && (

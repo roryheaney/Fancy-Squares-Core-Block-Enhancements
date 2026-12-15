@@ -1,6 +1,5 @@
 import { InspectorControls } from '@wordpress/block-editor';
 import { PanelBody, TextControl, ToggleControl } from '@wordpress/components';
-import { useSelect } from '@wordpress/data';
 import { useEffect, useMemo, useState } from '@wordpress/element';
 
 const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
@@ -133,9 +132,12 @@ const getEmbedPreviewData = ( rawUrl = '' ) => {
 };
 
 export default function MediaControls( { BlockEdit, ...props } ) {
-	const { attributes, setAttributes, clientId, name, isSelected } = props;
+	const { attributes, setAttributes, name, isSelected } = props;
 	const {
 		lazyLoadVideo,
+		poster,
+		prioritizePoster,
+		supportReducedMotion = true,
 		useCustomPlayButton,
 		disableForcedLazyLoading,
 		useEmbedBackground,
@@ -148,6 +150,10 @@ export default function MediaControls( { BlockEdit, ...props } ) {
 	const isCoverEmbedMode = isCoverBlock && !! useEmbedBackground;
 	const showVideoLazyToggle =
 		isVideoBlock || ( isCoverBlock && ! isCoverEmbedMode );
+	const isCoverVideo =
+		isCoverBlock &&
+		! isCoverEmbedMode &&
+		attributes.backgroundType === 'video';
 	const showForcedLazyOptOutToggle =
 		isImageBlock || ( isCoverBlock && ! isCoverEmbedMode );
 
@@ -163,24 +169,13 @@ export default function MediaControls( { BlockEdit, ...props } ) {
 		}
 	}, [ isCoverEmbedMode, embedPreview.embedUrl ] );
 
-	const hasPoster = useSelect(
-		( select ) => {
-			if ( ! isVideoBlock ) {
-				return false;
-			}
-			const blockAttrs =
-				select( 'core/block-editor' ).getBlockAttributes( clientId );
-			return !! blockAttrs?.poster;
-		},
-		[ clientId, isVideoBlock ]
-	);
-
 	if ( ! isSelected ) {
 		return <BlockEdit { ...props } />;
 	}
 
 	const hasEnabledSetting =
 		( showVideoLazyToggle && !! lazyLoadVideo ) ||
+		( isCoverVideo && ( supportReducedMotion || prioritizePoster ) ) ||
 		( isVideoBlock && !! useCustomPlayButton ) ||
 		( showForcedLazyOptOutToggle && !! disableForcedLazyLoading ) ||
 		( isCoverBlock && !! useEmbedBackground );
@@ -297,6 +292,36 @@ export default function MediaControls( { BlockEdit, ...props } ) {
 						/>
 					) }
 
+					{ isCoverVideo && (
+						<>
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label="Support reduced motion"
+								checked={ supportReducedMotion }
+								onChange={ ( value ) =>
+									setAttributes( {
+										supportReducedMotion: value,
+									} )
+								}
+								help="Show the existing poster instead of autoplaying when visitors prefer reduced motion. Disable for this Cover only; pause/play controls remain available."
+							/>
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label="Prioritize poster image (LCP)"
+								checked={ prioritizePoster }
+								disabled={ ! poster && ! prioritizePoster }
+								onChange={ ( value ) =>
+									setAttributes( { prioritizePoster: value } )
+								}
+								help={
+									poster
+										? 'Preload the poster at high priority. Enable only for the main video Cover above the fold.'
+										: 'Add a poster image to use this setting.'
+								}
+							/>
+						</>
+					) }
+
 					{ showForcedLazyOptOutToggle && (
 						<ToggleControl
 							__nextHasNoMarginBottom
@@ -326,7 +351,7 @@ export default function MediaControls( { BlockEdit, ...props } ) {
 								}
 								help="Requires a poster image."
 							/>
-							{ useCustomPlayButton && ! hasPoster && (
+							{ useCustomPlayButton && ! poster && (
 								<p style={ { color: 'red' } }>
 									Add a poster image to use the custom play
 									button.

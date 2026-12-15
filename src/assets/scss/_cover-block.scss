@@ -5,25 +5,72 @@
 
 .wp-block-cover {
 
-	/* ─────────── Common base styles ─────────── */
 	> .fs-cover-video-toggle {
 		position: absolute;
-		inset-block-end: 1rem;
+		inset-block-start: 1rem;
 		inset-inline-end: 1rem;
 		z-index: 2;
-		min-height: 44px;
-		padding: 0.5rem 1rem;
-		border: 2px solid #fff;
-		border-radius: 0.25rem;
-		background: #000;
-		color: #fff;
-		font: inherit;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 2px solid currentcolor;
+		border-radius: 50%;
+		background: var(--wp--preset--color--black, #000);
+		color: var(--wp--preset--color--contrast, #fff);
 		cursor: pointer;
 
+		&[hidden] {
+			display: none;
+		}
+
+		&:hover,
 		&:focus-visible {
-			outline: 3px solid #fff;
+			color: var(--wp--preset--color--gold, var(--wp--preset--color--contrast, #fff));
+		}
+
+		&:focus-visible {
+			outline: 3px solid var(--wp--preset--color--contrast, #fff);
 			outline-offset: 3px;
-			box-shadow: 0 0 0 6px #000;
+			box-shadow: 0 0 0 6px var(--wp--preset--color--black, #000);
+		}
+
+		.fs-cover-video-toggle__play,
+		.fs-cover-video-toggle__pause,
+		.fs-cover-video-toggle__spinner {
+			width: 18px;
+			height: 18px;
+			flex-shrink: 0;
+		}
+
+		.fs-cover-video-toggle__pause,
+		.fs-cover-video-toggle__spinner,
+		&.is-playing .fs-cover-video-toggle__play,
+		&.is-loading .fs-cover-video-toggle__play,
+		&.is-loading .fs-cover-video-toggle__pause {
+			display: none;
+		}
+
+		&.is-playing:not(.is-loading) .fs-cover-video-toggle__pause {
+			display: block;
+		}
+
+		.fs-cover-video-toggle__spinner {
+			box-sizing: border-box;
+			border: 2px solid currentcolor;
+			border-inline-end-color: transparent;
+			border-radius: 50%;
+		}
+
+		&.is-loading .fs-cover-video-toggle__spinner {
+			display: block;
+			animation: fs-cover-video-spin 0.8s linear infinite;
+
+			@media (prefers-reduced-motion: reduce) {
+				animation: none;
+			}
 		}
 	}
 
@@ -103,6 +150,13 @@
 		@media (min-width: 1400px) {
 			--container-width: 660px;
 		}
+	}
+}
+
+@keyframes fs-cover-video-spin {
+
+	to {
+		transform: rotate(360deg);
 	}
 }
 

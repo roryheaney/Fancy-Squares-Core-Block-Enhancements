@@ -13,6 +13,10 @@
 			overflow: hidden;
 			transition: height 0.35s ease;
 
+			html.fs-motion-paused & {
+				transition: none;
+			}
+
 			@media ( prefers-reduced-motion: reduce ) {
 				transition: none;
 			}
@@ -41,25 +45,9 @@
 		}
 	}
 
-	&__pills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-left: auto;
-	}
-
-	&__pill {
-		border-radius: 999px;
-		padding: 0.25rem 0.75rem;
-		font-size: 0.625rem;
-		font-weight: 600;
-		white-space: nowrap;
-		line-height: 1.4;
-	}
-
 	// Show busy cursor during transitions; keep triggers hoverable so hover
-	// styles don't blink. The store (view.js) already ignores clicks while any
-	// content is collapsing, so pointer-events must stay untouched.
+	// styles don't blink. The store (view.js) guards transitions; in multiple-open
+	// mode, unrelated items remain usable, so pointer-events must stay untouched.
 	// Check if ANY item in accordion has .collapsing class
 	&:has(.fs-accordion__content.collapsing) .fs-accordion__trigger {
 		cursor: wait;

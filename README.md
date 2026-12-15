@@ -4,7 +4,7 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 
 ## Current Version
 
--   `1.3.0`
+-   `1.3.1`
 
 ## Requirements
 
@@ -25,6 +25,7 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 -   Build and package each release as a distributable zip:
     -   `npm run build`
     -   `npm run plugin-zip`
+-   Packaging stops if the plugin header, stable tag, README, or lockfile version differs from `package.json`.
 -   Source checkouts are for development; production installs should use release zips.
 
 ## Key Default Behavior
@@ -32,10 +33,18 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 -   Frontend runtime (`build/frontend.js`) is loaded only when required by rendered blocks.
 -   Frontend style bundle (`build/frontend-styles.css`) is loaded only when required by rendered classes/features.
 -   Frontend asset handles are registered on `init` so render-time conditional enqueues work before `wp_head()` in block themes.
--   Native Cover background videos automatically receive `tabindex="-1"`, `aria-hidden="true"`, and a keyboard-accessible Pause video / Play video control on the frontend. Pausing also prevents deferred autoplay for lazy-loaded videos. Image backgrounds, nested content videos, and iframe embeds are unchanged.
--   **Support reduced motion** is enabled by default for each native video Cover in the editor's **Cover Settings** panel, directly below **Lazy Load Video**. Visitors who prefer reduced motion see the existing core poster without autoplay and can explicitly choose Play video. Disable the toggle for an individual Cover to restore its previous autoplay behavior without removing pause/play controls. See [Cover video accessibility](docs/plugin/user-guide.md#cover-video-accessibility) for details and rollback steps.
--   Carousels automatically respect reduced motion: configured autoplay starts paused, slide transitions are instant, and a Play/Pause control is available even if normally hidden. Explicit Play starts the configured autoplay; switching back to normal motion does not automatically resume it. No new carousel setting is required. See [Carousel reduced motion](docs/plugin/user-guide.md#carousel-reduced-motion).
+-   All native `<video>` elements in rendered blocks receive `controlsList="nodownload"`, `disablePictureInPicture`, and context-menu suppression independently of lazy loading. These are best-effort UI deterrents, not download protection: browsers may ignore them, and Firefox's Shift + right-click bypasses context-menu suppression. Videos outside block rendering and iframe players are unaffected.
+-   Native Cover background videos automatically receive `tabindex="-1"`, `aria-hidden="true"`, and a keyboard-accessible SVG Pause Motion / Play Motion control as the Cover's first child. Its `aria-label` follows the playback action. A decorative spinner appears only during initial autoplay loading and disappears when the video is ready or the visitor interacts; later Play/Pause clicks and buffering do not show it again. Clicking Pause cancels pending playback and deferred lazy autoplay. Paused preloading does not show the spinner. The plugin supplies the control's positioning, icon states, 44px target, spinner, and keyboard-focus styles; the active theme can override its appearance through its color tokens and styles. Image backgrounds, nested content videos, and iframe embeds are unchanged.
+-   **Support reduced motion** is enabled by default for each native video Cover in the editor's **Cover Settings** panel, directly below **Lazy Load Video**. Visitors who prefer reduced motion see the existing core poster without autoplay and can explicitly choose Play Motion. Disable the toggle for an individual Cover to restore its previous autoplay behavior without removing pause/play controls. See [Cover video accessibility](docs/plugin/user-guide.md#cover-video-accessibility) for details and rollback steps.
+-   **Prioritize poster image (LCP)** is off by default. Enable it for a native video Cover above the fold to preload its poster in block themes that render before `wp_head()`.
+-   Carousels with fewer than two slides omit autoplay, Play/Pause, arrows and dots. When shown, Play/Pause comes first in the carousel's keyboard order.
+-   Carousels automatically respect reduced motion. With two or more slides, configured autoplay starts paused, slide transitions are instant, and a Play/Pause control is available even if normally hidden. Explicit Play starts the configured autoplay. Switching back to normal motion does not automatically resume it. See [Carousel reduced motion](docs/plugin/user-guide.md#carousel-reduced-motion).
+-   Autoplay carousels pause persistently on hover, focus, keyboard interaction, manual navigation, indicators, and swipe. The Play/Pause label, icon, and live region follow playback state; explicit carousel **Play** or Cover **Play Motion** resumes after interaction, with the carousel control revealed if normally hidden.
+-   Autoplay also suspends while the page is hidden, including after explicit Play under reduced motion. Returning to the page does not undo an explicit pause.
+-   Explicit Cover **Pause Motion**, including loading cancellation, sets the page-local `html.fs-motion-paused` class and dispatches `fs:motionchange` on `document`. **Play Motion** clears it, plays that Cover, and restarts configured autoplay for carousels currently on the page. Carousels without autoplay are unchanged. While the class is set, carousel transitions and accordion height transitions are instant, and active transitions settle. This flag has no persistence or settings. Explicit Play can start playback under the operating system's reduced-motion preference, but carousel transitions remain instant and accordion height animations remain disabled. Preference changes alone do not resume playback. Media errors, buffering, native pause, and completion never change the flag.
 -   Accordions automatically respect reduced motion: panels open and close without height animation or the transition fallback delay, preserving keyboard behavior and show/hide events. Normal-motion visitors retain the existing animation. See [Accordion reduced motion](docs/plugin/user-guide.md#accordion-reduced-motion).
+-   Accordions offer **Allow multiple items open** in the parent block's **Accordion Settings**. It defaults off. Enable it to keep other panels open until individually closed; **Open First Item** still opens only the first panel on page load.
+-   Theme integrations that initialize newly inserted video markup use `window.fsInitializeVideo(root)`.
 -   Utilities CSS mode now defaults to `Editor + front end` (`both`).
 -   `npm run regression:gate` enforces first-paint parity and interaction performance guard invariants for interactive blocks.
 
@@ -47,6 +56,13 @@ your theme defines in `settings.custom.framework.breakpoints`. The plugin
 derives breakpoint keys from generated tokens (`npm run tokens:site`) and
 validates option entries at load and during `npm run build`
 (`audit:class-coverage`).
+
+Copy the root `.env.example` to `.env` and set `FS_THEME_JSON_PATH` to the active
+theme's `theme.json` for theme-specific builds. The token generator loads this
+optional local file on Node 20.12+; exported shell/CI variables take precedence.
+The real `.env` is ignored by Git. The generator does not discover WordPress's
+active theme automatically; without a configured source or plugin-local
+`theme.json`, it uses the bundled defaults. See [Build and Tokens](docs/plugin/build-and-tokens.md).
 
 **Verified behavior:** every class the editor offers has compiled CSS for the
 active theme; classes outside the theme's breakpoints are not offered. Saved
@@ -61,9 +77,9 @@ the breakpoint is enabled.
     most common cause of "missing classes".
 -   Do not hardcode extra options into `data/bootstrap-classes/*.js` or controls;
     add breakpoints in `theme.json` instead and regenerate.
--   Keep `build/` present and current. If the plugin falls back to registering
-    blocks from `src/`, raw ES modules are served and the editor breaks with
-    `Uncaught SyntaxError: import declarations may only appear at top level`.
+-   Keep `build/` present and current. Custom blocks register only from compiled
+    metadata; missing build metadata skips the affected registrations. Source
+    files are build inputs, not a deployment fallback. Deploy compiled release ZIPs.
 -   If `npm run build` fails with `invalid-generated-tokens`, the theme's
     breakpoints are malformed or tokens were not regenerated — use an object of
     `key: "CSS length"` (e.g. `"xl": "1280px"`) — then rebuild.
@@ -118,11 +134,15 @@ the breakpoint is enabled.
 
 ## Supported Blocks (Grouped)
 
--   Core extension blocks: `core/heading`, `core/paragraph`, `core/list`, `core/list-item`, `core/buttons`, `core/columns`, `core/column`, `core/cover`, `core/group`
+-   Core extension blocks: `core/paragraph`, `core/columns`, `core/column`, `core/cover`, `core/group`, `core/image`
 -   Core filter-enhanced blocks: `core/video`, `core/button`, `core/image`
 -   Custom FS blocks: `fs-blocks/*` family (for example accordion, tabs, content showcase, carousel, modal, alert, content wrapper)
 
 For full per-block behavior and control details, use [docs/plugin/user-guide.md](docs/plugin/user-guide.md).
+
+These lists identify plugin enhancements, not an inserter allowlist. Other core
+blocks remain available. This plugin targets new builds; retired extension
+attributes are not maintained as a legacy compatibility layer.
 
 ## Quick Examples
 
@@ -136,12 +156,12 @@ import BlockEdit from '../components/BlockEdit';
 import { generateClassName, generateAttributes } from '../utils/helpers';
 import { BLOCK_CONFIG } from '../config/blockConfig';
 
-registerBlockExtension( 'core/heading', {
-	extensionName: 'custom-heading',
-	attributes: generateAttributes( BLOCK_CONFIG[ 'core/heading' ] || {} ),
+registerBlockExtension( 'core/paragraph', {
+	extensionName: 'custom-paragraph',
+	attributes: generateAttributes( BLOCK_CONFIG[ 'core/paragraph' ] || {} ),
 	Edit: BlockEdit,
 	classNameGenerator: ( attrs ) =>
-		generateClassName( attrs, 'core/heading', BLOCK_CONFIG ),
+		generateClassName( attrs, 'core/paragraph', BLOCK_CONFIG ),
 } );
 ```
 
@@ -191,5 +211,5 @@ Use the full checklist in [docs/plugin/frontend-assets-and-classes.md](docs/plug
 
 ## Notes
 
--   `core/button` and `core/image` are enhanced through filters and inspector controls but are not part of the token-based extension list.
+-   `core/image` supports responsive, theme-based padding alongside its image loading controls.
 -   If docs ever conflict with code, trust code and update docs.

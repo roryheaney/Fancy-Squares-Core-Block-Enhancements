@@ -21,8 +21,6 @@ const SPACING_CONTROL_SUFFIXES = {
 	left: 'Left',
 };
 
-const SPACING_CONTROL_KEYS = Object.keys( SPACING_CONTROL_SUFFIXES );
-
 const getAllowedControls = ( controls ) => {
 	if ( ! Array.isArray( controls ) || controls.length === 0 ) {
 		return [];
@@ -100,19 +98,16 @@ export function getSuggestions( options, showValues ) {
 	return options.map( ( item ) => ( showValues ? item.value : item.label ) );
 }
 
-export function generateAttributes( config = null ) {
+export function generateAttributes( config = {} ) {
 	const attributes = {};
 
-	const isLegacyCall = ! config;
-	const paddingControls = isLegacyCall
-		? SPACING_CONTROL_KEYS
-		: getAllowedControls( config.allowedPaddingControls );
-	const positiveMarginControls = isLegacyCall
-		? SPACING_CONTROL_KEYS
-		: getAllowedControls( config.allowedPositiveMarginControls );
-	const negativeMarginControls = isLegacyCall
-		? SPACING_CONTROL_KEYS
-		: getAllowedControls( config.allowedNegativeMarginControls );
+	const paddingControls = getAllowedControls( config.allowedPaddingControls );
+	const positiveMarginControls = getAllowedControls(
+		config.allowedPositiveMarginControls
+	);
+	const negativeMarginControls = getAllowedControls(
+		config.allowedNegativeMarginControls
+	);
 
 	addSpacingAttributes( attributes, 'padding', paddingControls );
 	addSpacingAttributes( attributes, 'margin', positiveMarginControls );
@@ -122,7 +117,7 @@ export function generateAttributes( config = null ) {
 		negativeMarginControls
 	);
 
-	for ( const classType of config?.classOptions || [] ) {
+	for ( const classType of config.classOptions || [] ) {
 		attributes[ `${ classType }Classes` ] = {
 			type: 'array',
 			items: { type: 'string' },
@@ -130,14 +125,14 @@ export function generateAttributes( config = null ) {
 		};
 	}
 
-	if ( config?.dropdown?.attributeKey ) {
+	if ( config.dropdown?.attributeKey ) {
 		attributes[ config.dropdown.attributeKey ] = {
 			type: 'string',
 			default: config.dropdown.default || 'none',
 		};
 	}
 
-	if ( config?.hasWidthControls ) {
+	if ( config.hasWidthControls ) {
 		for ( const breakpointKey of WIDTH_BREAKPOINT_KEYS ) {
 			attributes[ getBreakpointAttributeKey( 'width', breakpointKey ) ] =
 				{
@@ -147,7 +142,7 @@ export function generateAttributes( config = null ) {
 		}
 	}
 
-	if ( config?.hasConstrainToggle ) {
+	if ( config.hasConstrainToggle ) {
 		attributes.isConstrained = {
 			type: 'boolean',
 			default: false,
@@ -165,7 +160,6 @@ export const generateClassName = ( attributes, blockName, BLOCK_CONFIG ) => {
 		combinedTokens.push( 'wp-block-columns--constrained' );
 	}
 
-	// Add classes from FormTokenField
 	for ( const classType of config.classOptions || [] ) {
 		const classValue = attributes[ `${ classType }Classes` ] || [];
 		combinedTokens.push( ...classValue );

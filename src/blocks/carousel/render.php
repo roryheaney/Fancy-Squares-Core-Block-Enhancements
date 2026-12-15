@@ -9,6 +9,7 @@
  *
  * @param array  $attributes Block attributes.
  * @param string $content    Inner blocks content.
+ * @param WP_Block $block    Block instance.
  */
 
 defined('ABSPATH') || exit;
@@ -44,6 +45,10 @@ if ('section' !== $element_tag) {
 $slides_to_show = max(1, (int) $attributes['slidesToShow']);
 $column_gap = max(0, (int) $attributes['columnGap']);
 $speed = max(100, (int) $attributes['speed']);
+$has_multiple_slides = count($block->inner_blocks) > 1;
+$has_autoplay = $has_multiple_slides && $attributes['autoplay'];
+$has_pagination = $has_multiple_slides && $attributes['pagination'];
+$has_navigation = $has_multiple_slides && $attributes['navigation'];
 
 $swiper_data = [
 	'slidesPerView' => $slides_to_show,
@@ -86,16 +91,15 @@ if (! empty($attributes['breakpoints']) && is_array($attributes['breakpoints']))
 	}
 }
 
-if (! empty($attributes['autoplay'])) {
+if ($has_autoplay) {
 	$delay = max(500, (int) $attributes['delay']);
 	$swiper_data['autoplay'] = [
 		'delay' => $delay,
-		'pauseOnMouseEnter' => true,
-		'disableOnInteraction' => false,
+		'disableOnInteraction' => true,
 	];
 }
 
-if (! empty($attributes['pagination'])) {
+if ($has_pagination) {
 	$swiper_data['pagination'] = [
 		'el' => '.swiper-pagination',
 		'clickable' => true,
@@ -103,7 +107,7 @@ if (! empty($attributes['pagination'])) {
 	];
 }
 
-if (! empty($attributes['navigation'])) {
+if ($has_navigation) {
 	$swiper_data['navigation'] = [
 		'nextEl' => '.swiper-button-next',
 		'prevEl' => '.swiper-button-prev',
@@ -112,16 +116,6 @@ if (! empty($attributes['navigation'])) {
 
 if (! empty($attributes['autoHeight'])) {
 	$swiper_data['autoHeight'] = true;
-}
-
-$pause_pagination_classes = ['swiper-pause-pagination'];
-$show_play_pause = ! empty($attributes['showPlayPauseButton']) && ! empty($attributes['autoplay']);
-if (
-	! $show_play_pause &&
-	empty($attributes['pagination']) &&
-	empty($attributes['navigation'])
-) {
-	$pause_pagination_classes[] = 'd-none';
 }
 
 $classes = ['swiper', 'wp-block-fs-blocks-carousel'];
@@ -155,46 +149,46 @@ $play_label = __('Carousel is paused, click to play', 'fancy-squares-core-enhanc
 $pause_label = __('Carousel is playing, click to pause', 'fancy-squares-core-enhancements');
 ?>
 <<?php echo esc_attr($element_tag); ?> <?php echo $wrapper_attributes; ?>>
+	<?php if ($has_autoplay) : ?>
+		<?php // Keep Play available for reduced motion even when initially hidden. ?>
+		<button
+			type="button"
+			class="swiper__button-control<?php echo $attributes['showPlayPauseButton'] ? '' : ' d-none'; ?>"
+			aria-label="<?php echo esc_attr($pause_label); ?>"
+			data-label-play="<?php echo esc_attr($play_label); ?>"
+			data-label-pause="<?php echo esc_attr($pause_label); ?>">
+
+			<svg class="swiper__button-control-state d-none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+				width="24" height="24" viewBox="0 0 24 24"
+				fill="currentColor" role="img" aria-label="Play">
+				<path d="M6 3 L21 12 L6 21 Z" />
+			</svg>
+
+			<svg class="swiper__button-control-state" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+				width="24" height="24" viewBox="0 0 24 24"
+				fill="currentColor" role="img" aria-label="Pause">
+				<rect x="5" y="3" width="5" height="18" />
+				<rect x="14" y="3" width="5" height="18" />
+			</svg>
+		</button>
+	<?php endif; ?>
+
 	<div class="swiper-wrapper">
 		<?php echo $content; ?>
 	</div>
 
-	<div class="<?php echo esc_attr(implode(' ', $pause_pagination_classes)); ?>">
-		<div class="swiper-pause-pagination__inner-container">
-			<?php if (! empty($attributes['navigation'])) : ?>
-				<button class="swiper-button-prev" aria-label="<?php esc_attr_e('Previous slide', 'fancy-squares-core-enhancements'); ?>"></button>
-				<button class="swiper-button-next" aria-label="<?php esc_attr_e('Next slide', 'fancy-squares-core-enhancements'); ?>"></button>
-			<?php endif; ?>
+	<?php if ($has_navigation) : ?>
+		<button class="swiper-button-prev" aria-label="<?php esc_attr_e('Previous slide', 'fancy-squares-core-enhancements'); ?>"></button>
+		<button class="swiper-button-next" aria-label="<?php esc_attr_e('Next slide', 'fancy-squares-core-enhancements'); ?>"></button>
+	<?php endif; ?>
 
-			<?php if (! empty($attributes['autoplay'])) : ?>
-				<?php // Keep the control available for reduced-motion visitors; JS reveals it when needed. ?>
-				<button
-					type="button"
-					class="swiper__button-control<?php echo $show_play_pause ? '' : ' d-none'; ?>"
-					aria-label="<?php echo esc_attr($pause_label); ?>"
-					data-label-play="<?php echo esc_attr($play_label); ?>"
-					data-label-pause="<?php echo esc_attr($pause_label); ?>">
-
-
-					<svg class="swiper__button-control-state d-none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-						width="24" height="24" viewBox="0 0 24 24"
-						fill="currentColor" role="img" aria-label="Play">
-						<path d="M6 3 L21 12 L6 21 Z" />
-					</svg>
-
-					<svg class="swiper__button-control-state" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-						width="24" height="24" viewBox="0 0 24 24"
-						fill="currentColor" role="img" aria-label="Pause">
-						<rect x="5" y="3" width="5" height="18" />
-						<rect x="14" y="3" width="5" height="18" />
-					</svg>
-
-				</button>
-			<?php endif; ?>
-
-			<?php if (! empty($attributes['pagination'])) : ?>
-				<div class="swiper-pagination"></div>
-			<?php endif; ?>
+	<?php if ($has_pagination) : ?>
+		<div class="swiper-pause-pagination">
+			<div class="swiper-pause-pagination__inner-container">
+				<div class="wp-block-group is-content-justification-center is-layout-flex wp-block-group-is-layout-flex" style="justify-content: center;">
+					<div class="swiper-pagination"></div>
+				</div>
+			</div>
 		</div>
-	</div>
+	<?php endif; ?>
 </<?php echo esc_attr($element_tag); ?>>

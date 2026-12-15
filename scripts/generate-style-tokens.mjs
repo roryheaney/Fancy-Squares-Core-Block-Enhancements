@@ -11,6 +11,14 @@ import {
 } from './lib/style-token-spacing.mjs';
 
 const root = process.cwd();
+const envPath = path.resolve( root, '.env' );
+if ( fs.existsSync( envPath ) ) {
+	if ( typeof process.loadEnvFile !== 'function' ) {
+		throw new Error( '[tokens] Loading .env requires Node 20.12 or later.' );
+	}
+	process.loadEnvFile( envPath );
+}
+
 const defaultTokensPath = path.resolve( root, 'data', 'style-tokens.default.json' );
 const scssOutPath = path.resolve(
 	root,
@@ -226,7 +234,7 @@ if ( ! defaultTokens ) {
 	);
 }
 
-let themeSource = 'none';
+let themeSource = 'default tokens';
 let themeOverride = {};
 let themeOptionSets = {};
 
@@ -238,19 +246,19 @@ if ( explicitThemeJsonPath ) {
 		);
 	}
 
-	themeSource = explicitThemeJsonPath;
+	themeSource = 'configured theme';
 	themeOverride = toThemeOverride( explicitTheme );
 	themeOptionSets = toThemeOptionSets( explicitTheme );
 } else {
 	const localTheme = readJson( defaultThemeJsonPath );
 	if ( localTheme ) {
-		themeSource = defaultThemeJsonPath;
+		themeSource = 'plugin-local theme.json';
 		themeOverride = toThemeOverride( localTheme );
 		themeOptionSets = toThemeOptionSets( localTheme );
 	}
 }
 
-if ( requireThemeSource && themeSource === 'none' ) {
+if ( requireThemeSource && themeSource === 'default tokens' ) {
 	throw new Error(
 		'[tokens] Theme source is required but none was resolved. Provide --theme-json-path or FS_THEME_JSON_PATH.'
 	);
@@ -342,8 +350,6 @@ fs.writeFileSync(
 console.log( `[tokens] Generated ${ scssOutPath }` );
 console.log( `[tokens] Generated ${ jsTokensOutPath }` );
 console.log( `[tokens] Generated ${ generatedOptionsOutPath }` );
-
-
 
 
 

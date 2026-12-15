@@ -34,6 +34,12 @@ Typical custom block flow:
 3. Add any new token groups to `data/bootstrap-classes/` and `src/config/class-options-map.js`.
 4. Build and verify inspector behavior.
 
+Register an enhancement only when its configuration exposes current behavior.
+Do not add empty configuration entries or disabled future-control stubs. The
+shared token map contains only `display`, `position`, and `zindex`; raw option
+datasets also serve the span formatter and coverage audit and are independent
+of that map.
+
 ### Add a custom block with extension controls
 
 1. Create `src/blocks/your-block/` with `index.js`, `edit.js`, `block.json`, and `render.php`.
@@ -42,6 +48,16 @@ Typical custom block flow:
 4. Use `generateClassName()` and sync to `additionalClasses`.
 5. Output sanitized classes in `render.php`.
 6. Add `BLOCK_CONFIG` entry.
+
+`generateAttributes()` uses the supplied configuration object, defaulting to an
+empty configuration. Only configured spacing and class families are registered;
+there is no implicit full-spacing schema or retired ordering/self-alignment
+compatibility layer. This plugin targets new builds rather than old-schema migration.
+
+For dynamically inserted video markup, call `window.fsInitializeVideo(root)`
+with the containing DOM element after the frontend runtime has loaded. This
+plugin-owned API is independent of the active theme's name; theme integrations
+must use this name.
 
 ### Add block-specific toggle/behavior
 
@@ -57,6 +73,17 @@ Typical custom block flow:
 - Class generation: `src/utils/helpers.js`
 - Parent class update (`is-style-bootstrap`): `src/extensions/core/block-enhancements.js`
 - Regression checks: `scripts/lib/regression-columns-preset-checks.mjs`
+
+The core enhancement effect derives the parent style from child width values.
+Width controls edit the child only; no manual parent-style action is required.
+
+## Custom Block Deployment
+
+Custom block catalog paths point directly to `build/blocks/`. Source metadata
+under `src/blocks/` is not a runtime fallback. Keep catalog entries and sanitized
+enablement independent of artifact availability; parent/child metadata guards
+skip missing artifacts. Build before activating a source checkout and distribute
+the compiled plugin ZIP for new installations.
 
 ## Maintenance and Regression Workflow
 

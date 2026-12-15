@@ -1,6 +1,5 @@
 // components/WidthControls.js
-import { PanelBody, Button, TabPanel } from '@wordpress/components';
-import { useDispatch } from '@wordpress/data';
+import { PanelBody, TabPanel } from '@wordpress/components';
 import {
 	getBreakpointAttributeKey,
 	getBreakpointDimension,
@@ -22,16 +21,7 @@ const ICONS_BY_KEY = {
 	mobile: mobileImage,
 };
 
-const WidthControls = ( {
-	attributes,
-	setAttributes,
-	isBootstrap,
-	parent,
-	parentAtts,
-	config = {},
-} ) => {
-	const { updateBlockAttributes } = useDispatch( 'core/block-editor' );
-	const parentId = parent?.[ 0 ];
+const WidthControls = ( { attributes, setAttributes, config = {} } ) => {
 	const hasValue = ( value ) => value && value !== 'auto' && value !== '';
 
 	if ( ! config.hasWidthControls ) {
@@ -85,40 +75,6 @@ const WidthControls = ( {
 			}
 			initialOpen={ false }
 		>
-			{ ! isBootstrap && (
-				<div className="custom-column-widths__bootstrap-notice">
-					<p className="greyd-inspector-help">
-						By setting the columns style to &quot;Custom
-						Breakpoints&quot;, the columns no longer break
-						unintentionally.
-					</p>
-					<Button
-						variant="secondary"
-						isSmall
-						onClick={ () => {
-							if ( ! parentId ) {
-								return;
-							}
-							const currentClassName =
-								parentAtts?.className || '';
-							const cleanedClassName = currentClassName
-								.replace( 'is-style-default', '' )
-								.replace( /\s+/g, ' ' )
-								.trim();
-							const nextClassName = cleanedClassName
-								? `${ cleanedClassName } is-style-bootstrap`
-								: 'is-style-bootstrap';
-
-							updateBlockAttributes( parentId, {
-								...( parentAtts || {} ),
-								className: nextClassName,
-							} );
-						} }
-					>
-						Set parent to use custom breakpoints
-					</Button>
-				</div>
-			) }
 			{ activeLabels.length > 0 && (
 				<p className="custom-column-widths__summary">
 					Active: { activeLabels.join( ', ' ) }

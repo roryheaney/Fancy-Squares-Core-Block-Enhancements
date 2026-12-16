@@ -2,44 +2,25 @@
 
 ## Editor Usage
 
-### Token class selectors
+### Responsive controls
 
-The **Visibility / Position Classes** panel exposes curated utility-style tokens. Use **Show Values** to toggle between labels and raw class values.
+Open **View**, choose **Tablet** or **Mobile**, and turn on **Responsive styles** to edit that viewport. Turn it off to edit the default. Tablet and Mobile inherit the default independently. By default Mobile ends at 480px and Tablet covers widths above 480px through 782px. Themes can customize these limits.
+
+### Utility classes
+
+Open **Utility classes** for extra controls enabled by the theme. Use **Show Values** to switch between labels and CSS class names. Theme minimum-width options appear alongside the default options. A Tablet or Mobile selection shows only its own options. Select the same viewport to clear an override.
 
 ### Width Settings (`core/column`)
 
-- Width classes emit tokens like `wp-block-column--column-6` or `wp-block-column--column-md-4`.
-- `Auto` stores `auto` in the width attribute and does not emit a width class.
-- `Inherit` clears the width attribute.
-
-The Base tab applies at all widths. Responsive tabs and their dimensions come
-from the configured theme's generated breakpoints rather than a fixed list.
-
-When any child column has custom width values, parent `core/columns` is auto-updated with `is-style-bootstrap`. When no widths are set, that class is removed. No manual parent-style button or separate setup step is needed.
+Choose 1–12 columns. Zero clears the selected width. When the theme adds minimum widths, use **Width breakpoint** in the default view. The parent wraps automatically when a direct child uses custom widths. Existing parent classes are preserved.
 
 ### Columns Layout Presets (`core/columns`)
 
-The **Columns Layout Presets** panel applies common responsive layouts to the current child columns. Choose a preset and select **Apply layout preset** to set each child column's Width Settings once.
-
-Preset applications update child column Width Settings once. Individual child columns remain editable afterward.
-
-Presets:
-
-- `1 mobile / 2 md+`: sets Base to 12 columns and Md+ to 6 columns.
-- `1 mobile / 3 md+`: sets Base to 12 columns and Md+ to 4 columns.
-- `1 mobile / 4 md+`: sets Base to 12 columns and Md+ to 3 columns.
-- `1 mobile / 2 md / 4 lg+`: sets Base to 12 columns, Md to 6 columns, and Lg+ to 3 columns.
-
-Applying a preset clears non-declared breakpoint width values so the selected layout carries upward.
-
-**Reset columns** clears all width attributes on every child column. Reset removes applied widths so columns revert to default equal-width behavior. After reset, the parent `is-style-bootstrap` class is removed automatically when no child widths remain custom.
+Preset applications update child column Width Settings once. You can then edit individual columns. Choose `1 mobile / 2 tablet and desktop`, `1 mobile / 3 tablet and desktop`, `1 mobile / 4 tablet and desktop` or `1 mobile / 2 tablet / 4 desktop`. **Reset columns** clears all custom widths, including theme overrides.
 
 ### Spacing controls
 
-Padding, margin, and negative margin panels appear only for blocks configured in `BLOCK_CONFIG`.
-
-- Positive spacing examples: `pt-3`, `ms-lg-4`
-- Negative spacing uses `-n`: `mt-n2`
+Use native Dimensions for padding and margin. **Negative margins** sets the native margin for the selected sides and viewport on Paragraph, Content Wrapper and Index. Selecting None clears that margin. If a theme enables padding or margin utilities, use them for extra breakpoint rules. Avoid setting competing values on the same side.
 
 ### Block-specific toggles
 
@@ -61,7 +42,7 @@ Core blocks with plugin-specific enhancements:
 - `core/columns`
 - `core/column`
 - `core/cover`
-- `core/group`
+- `core/group` (extra controls when enabled by the theme)
 - `core/video` (filter/toggle features)
 - `core/button` (modal trigger conversion)
 - `core/image` (responsive padding, lazy loading and opt-out)

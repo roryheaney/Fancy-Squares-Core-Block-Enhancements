@@ -1,62 +1,29 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getTokenBreakpointSuffix } from '../src/config/option-coverage.mjs';
+import { viewportToken } from '../src/config/viewport-options.mjs';
 
 const root = process.cwd();
+const generated = fs.readFileSync(
+	'src/config/generated/framework-tokens.js',
+	'utf8'
+);
+const extraKeys = JSON.parse(
+	generated.match( /extraBreakpointKeys = (\[.*\]);/ )[ 1 ]
+);
+const viewports = [ 'tablet', 'mobile', ...extraKeys ];
 const failures = [];
 
-const generatedTokensPath = 'src/config/generated/framework-tokens.js';
-
-const readThemeBreakpointKeys = () => {
-	const absPath = path.resolve( root, generatedTokensPath );
-	if ( ! fs.existsSync( absPath ) ) {
-		return null;
-	}
-
-	const content = fs.readFileSync( absPath, 'utf8' );
-	const match = content.match(
-		/export\s+const\s+frameworkBreakpointKeys\s*=\s*(\[[^\]]*\])/
-	);
-
-	if ( ! match ) {
-		return null;
-	}
-
-	try {
-		const parsed = JSON.parse( match[ 1 ] );
-		return Array.isArray( parsed ) ? parsed.filter( Boolean ) : null;
-	} catch ( error ) {
-		return null;
-	}
-};
-
-const themeBreakpointKeys = readThemeBreakpointKeys();
-
-if ( ! themeBreakpointKeys ) {
-	console.error(
-		`[coverage] Failed: could not read frameworkBreakpointKeys from ${ generatedTokensPath }. Run npm run tokens:site first.`
-	);
-	process.exit( 1 );
-}
-
-const themeResponsiveKeys = themeBreakpointKeys.filter(
-	( key ) => key !== 'xs'
-);
-
-
 const tokenSourceFiles = [
-	'data/bootstrap-classes/display-options.js',
-	'data/bootstrap-classes/generated-spacing-options.js',
-	'data/bootstrap-classes/position-options.js',
-	'data/bootstrap-classes/zindex-options.js',
-	'data/bootstrap-classes/blend-mode-options.js',
-	'data/bootstrap-classes/align-items-options.js',
-	'data/bootstrap-classes/self-alignment-options.js',
-	'data/bootstrap-classes/justify-content-options.js',
-	'data/bootstrap-classes/order-options.js',
-	'data/bootstrap-classes/bleed-cover-options.js',
-	'data/bootstrap-classes/classes.js',
-	'src/config/framework-option-sets.js',
+	'data/utility-classes/display-options.js',
+	'data/utility-classes/generated-spacing-options.js',
+	'data/utility-classes/position-options.js',
+	'data/utility-classes/zindex-options.js',
+	'data/utility-classes/blend-mode-options.js',
+	'data/utility-classes/alignment-options.js',
+	'data/utility-classes/self-alignment-options.js',
+	'data/utility-classes/order-options.js',
+	'data/utility-classes/bleed-cover-options.js',
+	'data/utility-classes/classes.js',
 ];
 
 const cssBundles = {
@@ -69,34 +36,7 @@ const baselinePath = 'data/class-family-baseline.snapshot.json';
 const assetsPath = 'inc/assets.php';
 const assetsMatcherPaths = [ assetsPath, 'inc/assets-token-detection.php' ];
 
-const syntheticTokenFamilies = [
-	{
-		token: 'wp-block-column--column-6',
-		source: 'synthetic/width-controls',
-	},
-	{
-		token: 'wp-block-column--column-md-4',
-		source: 'synthetic/width-controls',
-	},
-	{
-		token: 'wp-block-columns--constrained',
-		source: 'synthetic/constrain-toggle',
-	},
-	{
-		token: 'is-style-bootstrap',
-		source: 'synthetic/columns-parent-style',
-	},
-	{
-		token: 'cover-negative-margin-left',
-		source: 'synthetic/cover-bleed',
-	},
-	{
-		token: 'cover-negative-margin-right',
-		source: 'synthetic/cover-bleed',
-	},
-];
-
-const valueRegex = /value\s*:\s*['\"]([^'\"]+)['\"]/g;
+const valueRegex = /value["']?\s*:\s*['\"]([^'\"]+)['\"]/g;
 
 const tokenSourceMap = new Map();
 const ALLOWED_RUNTIME_MATCHERS = new Set( [
@@ -143,7 +83,9 @@ const familyMatchers = [];
 const runtimeFunctionsPresent = new Set();
 
 if ( manifest ) {
-	const families = Array.isArray( manifest.families ) ? manifest.families : [];
+	const families = Array.isArray( manifest.families )
+		? manifest.families
+		: [];
 	if ( families.length === 0 ) {
 		failures.push( {
 			token: manifestPath,
@@ -243,7 +185,7 @@ for ( const relPath of tokenSourceFiles ) {
 	let match;
 
 	while ( ( match = valueRegex.exec( content ) ) ) {
-		const rawValue = match[1]?.trim() || '';
+		const rawValue = match[ 1 ]?.trim() || '';
 		if ( ! rawValue ) {
 			continue;
 		}
@@ -253,13 +195,31 @@ for ( const relPath of tokenSourceFiles ) {
 				continue;
 			}
 
-			addTokenSource( token, relPath );
+			if ( ! relPath.endsWith( '/alignment-options.js' ) ) {
+				addTokenSource( token, relPath );
+			}
+			if (
+				/^fs-(?:display|position|top|bottom|start|end|translate-middle|z-index|align-self|align-items|justify-content|order|mix-blend|custom)-/.test(
+					token
+				)
+			) {
+				for ( const key of viewports ) {
+					addTokenSource( viewportToken( token, key ), relPath );
+				}
+			}
 		}
 	}
 }
 
-for ( const familyToken of syntheticTokenFamilies ) {
-	addTokenSource( familyToken.token, familyToken.source );
+addTokenSource( 'fs-columns-constrained', 'src/utils/helpers.js' );
+const widthStates = [ '', ...viewports.map( ( key ) => key + '-' ) ];
+for ( let size = 1; size <= 12; size++ ) {
+	for ( const state of widthStates ) {
+		addTokenSource(
+			'fs-column-width-' + state + size,
+			'src/components/WidthControls.js'
+		);
+	}
 }
 
 const getExpectedBundle = ( token ) => {
@@ -279,11 +239,13 @@ const getExpectedBundle = ( token ) => {
 		return 'ambiguous';
 	}
 
-	return [ ...matchedBundles ][0];
+	return [ ...matchedBundles ][ 0 ];
 };
 
 if ( baseline ) {
-	const fixtures = Array.isArray( baseline.fixtures ) ? baseline.fixtures : [];
+	const fixtures = Array.isArray( baseline.fixtures )
+		? baseline.fixtures
+		: [];
 	if ( fixtures.length === 0 ) {
 		failures.push( {
 			token: baselinePath,
@@ -296,19 +258,24 @@ if ( baseline ) {
 		failures.push( {
 			token: 'defaultUtilitiesMode',
 			type: 'baseline-utilities-mode-mismatch',
-			sources: [ `expected both, received ${ baseline.defaultUtilitiesMode }` ],
+			sources: [
+				`expected both, received ${ baseline.defaultUtilitiesMode }`,
+			],
 		} );
 	}
 
 	for ( const fixture of fixtures ) {
 		const token = String( fixture?.token || '' ).trim();
-		const expectedBundle = bundleAliasMap[ fixture?.expectedBundle ] || null;
+		const expectedBundle =
+			bundleAliasMap[ fixture?.expectedBundle ] || null;
 		const actualBundle = getExpectedBundle( token );
 		if ( actualBundle !== expectedBundle ) {
 			failures.push( {
 				token,
 				type: 'baseline-parity-mismatch',
-				sources: [ `expected=${ expectedBundle } actual=${ actualBundle }` ],
+				sources: [
+					`expected=${ expectedBundle } actual=${ actualBundle }`,
+				],
 			} );
 		}
 	}
@@ -324,10 +291,16 @@ for ( const [ bundle, relPath ] of Object.entries( cssBundles ) ) {
 		process.exit( 1 );
 	}
 	cssContent[ bundle ] = fs.readFileSync( absPath, 'utf8' );
+	const prefix = bundle === 'frontend' ? 'columns' : 'utilities';
+	for ( const viewport of [ 'tablet', 'mobile' ] ) {
+		cssContent[ bundle + '-' + viewport ] = fs.readFileSync(
+			'build/' + prefix + '-' + viewport + '.css',
+			'utf8'
+		);
+	}
 }
 
-const escapeRegex = ( value ) =>
-	value.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+const escapeRegex = ( value ) => value.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
 
 const tokenInCss = ( token, css ) =>
 	new RegExp( `\\.${ escapeRegex( token ) }(?=[\\s\\{,:>\\.\\[#])` ).test(
@@ -376,16 +349,7 @@ if ( existingAssetsMatcherPaths.length === 0 ) {
 	}
 }
 
-let skippedUnavailableBreakpoints = 0;
-
 for ( const [ token, sourceSet ] of tokenSourceMap.entries() ) {
-	const suffix = getTokenBreakpointSuffix( token, themeResponsiveKeys );
-
-	if ( suffix && ! themeResponsiveKeys.includes( suffix ) ) {
-		skippedUnavailableBreakpoints += 1;
-		continue;
-	}
-
 	const expectedBundle = getExpectedBundle( token );
 	const sources = [ ...sourceSet ];
 
@@ -407,7 +371,12 @@ for ( const [ token, sourceSet ] of tokenSourceMap.entries() ) {
 		continue;
 	}
 
-	const hasCssSelector = tokenInCss( token, cssContent[ expectedBundle ] );
+	const viewport = token.match( /-(mobile|tablet)-/ );
+	const css =
+		cssContent[
+			viewport ? expectedBundle + '-' + viewport[ 1 ] : expectedBundle
+		];
+	const hasCssSelector = tokenInCss( token, css );
 	if ( ! hasCssSelector ) {
 		failures.push( {
 			token,
@@ -427,19 +396,23 @@ if ( failures.length > 0 ) {
 		const sourceList = failure.sources.join( ', ' );
 		if ( failure.type === 'missing-css-emitter' ) {
 			console.error(
-				` - ${ failure.token }: expected selector in ${ cssBundles[ failure.expectedBundle ] } (sources: ${ sourceList })`
+				` - ${ failure.token }: expected selector in ${
+					cssBundles[ failure.expectedBundle ]
+				} (sources: ${ sourceList })`
 			);
 		} else if ( failure.type === 'missing-assets-matcher-adapter' ) {
 			console.error(
-				` - ${ failure.token }: missing matcher adapter in ${ failure.sources[0] }`
+				` - ${ failure.token }: missing matcher adapter in ${ failure.sources[ 0 ] }`
 			);
 		} else if ( failure.type === 'missing-assets-file' ) {
 			console.error(
-				` - ${ failure.token }: required file missing (cannot verify runtime matcher sync) (${ failure.sources[0] })`
+				` - ${ failure.token }: required file missing (cannot verify runtime matcher sync) (${ failure.sources[ 0 ] })`
 			);
-		} else if ( failure.type === 'missing-assets-runtime-matcher-reference' ) {
+		} else if (
+			failure.type === 'missing-assets-runtime-matcher-reference'
+		) {
 			console.error(
-				` - ${ failure.token }: runtime matcher not referenced in ${ failure.sources[0] }`
+				` - ${ failure.token }: runtime matcher not referenced in ${ failure.sources[ 0 ] }`
 			);
 		} else if ( failure.type === 'baseline-parity-mismatch' ) {
 			console.error(
@@ -458,7 +431,9 @@ if ( failures.length > 0 ) {
 
 	if ( failures.length > 80 ) {
 		console.error(
-			`[coverage] ... ${ failures.length - 80 } more failure(s) not shown.`
+			`[coverage] ... ${
+				failures.length - 80
+			} more failure(s) not shown.`
 		);
 	}
 
@@ -466,13 +441,5 @@ if ( failures.length > 0 ) {
 }
 
 console.log(
-	`[coverage] OK: ${
-		tokenSourceMap.size - skippedUnavailableBreakpoints
-	} token(s) validated with manifest-backed family routing.`
+	`[coverage] OK: ${ tokenSourceMap.size } token(s) validated with manifest-backed family routing.`
 );
-
-if ( skippedUnavailableBreakpoints > 0 ) {
-	console.log(
-		`[coverage] Skipped ${ skippedUnavailableBreakpoints } unavailable-breakpoint token(s) — not exposed for this theme.`
-	);
-}

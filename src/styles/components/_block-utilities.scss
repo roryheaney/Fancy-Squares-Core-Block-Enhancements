@@ -96,12 +96,12 @@ $fs-rounded-start: (
 	$default-border-color: var(--fs-border-default, currentcolor);
 	$default-border-width: var(--fs-border-width-1, 1px);
 
-	.border-0 {
+	.fs-border-0 {
 		border: 0 !important;
 	}
 
 	@each $width-key, $width-value in $fs-border-widths {
-		.border-#{$width-key} {
+		.fs-border-#{$width-key} {
 			border-style: solid !important;
 			border-width: $width-value !important;
 			border-color: $default-border-color !important;
@@ -116,16 +116,16 @@ $fs-rounded-start: (
 	);
 
 	@each $side, $property in $side-properties {
-		.border-#{$side} {
+		.fs-border-#{$side} {
 			#{$property}: $default-border-width solid $default-border-color !important;
 		}
 
-		.border-#{$side}-0 {
+		.fs-border-#{$side}-0 {
 			#{$property}: 0 !important;
 		}
 
 		@each $width-key, $width-value in $fs-border-widths {
-			.border-#{$side}-#{$width-key} {
+			.fs-border-#{$side}-#{$width-key} {
 				#{$property}-style: solid !important;
 				#{$property}-width: $width-value !important;
 				#{$property}-color: $default-border-color !important;
@@ -134,7 +134,7 @@ $fs-rounded-start: (
 	}
 
 	@each $color-key, $color-value in $fs-border-colors {
-		.border-#{$color-key} {
+		.fs-border-#{$color-key} {
 			border-color: $color-value !important;
 		}
 	}
@@ -143,62 +143,62 @@ $fs-rounded-start: (
 @mixin fs-render-rounded-utilities() {
 
 	@each $radius-key, $radius-value in $fs-rounded-values {
-		.rounded-#{$radius-key} {
+		.fs-border-radius-#{$radius-key} {
 			border-radius: $radius-value !important;
 		}
 	}
 
-	.rounded-circle {
+	.fs-border-radius-circle {
 		border-radius: 50% !important;
 	}
 
-	.rounded-pill {
+	.fs-border-radius-pill {
 		border-radius: 50rem !important;
 	}
 
-	.rounded-top {
+	.fs-border-radius-top {
 		border-top-left-radius: map.get( $fs-rounded-values, 2 ) !important;
 		border-top-right-radius: map.get( $fs-rounded-values, 2 ) !important;
 	}
 
-	.rounded-end {
+	.fs-border-radius-end {
 		border-top-right-radius: map.get( $fs-rounded-values, 2 ) !important;
 		border-bottom-right-radius: map.get( $fs-rounded-values, 2 ) !important;
 	}
 
-	.rounded-bottom {
+	.fs-border-radius-bottom {
 		border-bottom-right-radius: map.get( $fs-rounded-values, 2 ) !important;
 		border-bottom-left-radius: map.get( $fs-rounded-values, 2 ) !important;
 	}
 
-	.rounded-start {
+	.fs-border-radius-start {
 		border-top-left-radius: map.get( $fs-rounded-values, 2 ) !important;
 		border-bottom-left-radius: map.get( $fs-rounded-values, 2 ) !important;
 	}
 
 	@each $radius-key, $radius-value in $fs-rounded-values {
-		.rounded-top-#{$radius-key} {
+		.fs-border-radius-top-#{$radius-key} {
 
 			@each $property in map.values( $fs-rounded-top ) {
 				#{$property}: $radius-value !important;
 			}
 		}
 
-		.rounded-end-#{$radius-key} {
+		.fs-border-radius-end-#{$radius-key} {
 
 			@each $property in map.values( $fs-rounded-end ) {
 				#{$property}: $radius-value !important;
 			}
 		}
 
-		.rounded-bottom-#{$radius-key} {
+		.fs-border-radius-bottom-#{$radius-key} {
 
 			@each $property in map.values( $fs-rounded-bottom ) {
 				#{$property}: $radius-value !important;
 			}
 		}
 
-		.rounded-start-#{$radius-key} {
+		.fs-border-radius-start-#{$radius-key} {
 
 			@each $property in map.values( $fs-rounded-start ) {
 				#{$property}: $radius-value !important;
@@ -209,7 +209,7 @@ $fs-rounded-start: (
 
 @mixin fs-render-alert-utilities() {
 
-	.wp-block-fs-blocks-alert.alert {
+	.wp-block-fs-blocks-alert.fs-alert {
 		position: relative;
 		padding: var(--fs-alert-padding-y, 1rem) var(--fs-alert-padding-x, 1rem);
 		margin-bottom: 1rem;
@@ -217,12 +217,12 @@ $fs-rounded-start: (
 		border-radius: map.get( $fs-rounded-values, 2 );
 	}
 
-	.wp-block-fs-blocks-alert.alert p:last-child {
+	.wp-block-fs-blocks-alert.fs-alert p:last-child {
 		margin-bottom: 0;
 	}
 
 	@each $variant, $values in $fs-alert-variants {
-		.wp-block-fs-blocks-alert.alert-#{$variant} {
+		.wp-block-fs-blocks-alert.fs-alert-#{$variant} {
 			color: map.get( $values, "color" );
 			background-color: map.get( $values, "bg" );
 			border-color: map.get( $values, "border" );
@@ -230,7 +230,7 @@ $fs-rounded-start: (
 	}
 }
 
-@mixin render-framework-compat-utilities() {
+@mixin render-block-utilities() {
 
 	@include fs-render-alert-utilities();
 	@include fs-render-border-utilities();

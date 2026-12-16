@@ -51,12 +51,12 @@ export const buildSpacingOptions = ( {
 } ) => {
 	const spacingSides = [
 		{ key: '', label: 'All' },
-		{ key: 't', label: 'Top' },
-		{ key: 'b', label: 'Bottom' },
-		{ key: 's', label: 'Start' },
-		{ key: 'e', label: 'End' },
-		{ key: 'x', label: 'Horizontal' },
-		{ key: 'y', label: 'Vertical' },
+		{ key: '-top', label: 'Top' },
+		{ key: '-bottom', label: 'Bottom' },
+		{ key: '-left', label: 'Left' },
+		{ key: '-right', label: 'Right' },
+		{ key: '-horizontal', label: 'Horizontal' },
+		{ key: '-vertical', label: 'Vertical' },
 	];
 	const allBreakpoints = [ '', ...responsiveBreakpointKeys ];
 	const paddingOptions = [];
@@ -72,24 +72,24 @@ export const buildSpacingOptions = ( {
 				const label = getSpacingScaleLabel( size, spacingScaleMeta );
 				paddingOptions.push( {
 					label: `Padding ${ side.label }${ breakpointLabel } ${ label }`,
-					value: `p${ side.key }${ breakpointSuffix }-${ size }`,
+					value: `fs-padding${ side.key }${ breakpointSuffix }-${ size }`,
 				} );
 				marginOptions.push( {
 					label: `Margin ${ side.label }${ breakpointLabel } ${ label }`,
-					value: `m${ side.key }${ breakpointSuffix }-${ size }`,
+					value: `fs-margin${ side.key }${ breakpointSuffix }-${ size }`,
 				} );
 
 				if ( ! isZeroSpacingSlug( size ) ) {
 					marginOptions.push( {
 						label: `Negative Margin ${ side.label }${ breakpointLabel } ${ label }`,
-						value: `m${ side.key }${ breakpointSuffix }-n${ size }`,
+						value: `fs-margin${ side.key }${ breakpointSuffix }-negative-${ size }`,
 					} );
 				}
 			}
 
 			marginOptions.push( {
 				label: `Margin ${ side.label }${ breakpointLabel } Auto`,
-				value: `m${ side.key }${ breakpointSuffix }-auto`,
+				value: `fs-margin${ side.key }${ breakpointSuffix }-auto`,
 			} );
 		}
 
@@ -102,11 +102,13 @@ export const buildSpacingOptions = ( {
 		for ( const type of gapTypes ) {
 			for ( const size of spacingScaleKeys ) {
 				gapOptions.push( {
-					label: `${ type.label }${ breakpointLabel } ${ getSpacingScaleLabel(
+					label: `${
+						type.label
+					}${ breakpointLabel } ${ getSpacingScaleLabel(
 						size,
 						spacingScaleMeta
 					) }`,
-					value: `${ type.key }${ breakpointSuffix }-${ size }`,
+					value: `fs-${ type.key }${ breakpointSuffix }-${ size }`,
 				} );
 			}
 		}

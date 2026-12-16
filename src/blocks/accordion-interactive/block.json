@@ -6,7 +6,7 @@
 	"title": "FS Accordion (Interactive)",
 	"category": "layout",
 	"icon": "list-view",
-	"description": "An accordion container using WordPress Interactivity API with Bootstrap 5-quality animations.",
+	"description": "An accordion container using WordPress Interactivity API with animated panels.",
 	"keywords": [ "accordion", "collapse", "interactive", "animation" ],
 	"textdomain": "fancy-squares-core-enhancements",
 	"supports": {

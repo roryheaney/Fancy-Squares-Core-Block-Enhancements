@@ -6,7 +6,7 @@
 	"title": "FS Modal (Interactive)",
 	"category": "layout",
 	"icon": "welcome-view-site",
-	"description": "A modal dialog using WordPress Interactivity API with Bootstrap 5 animations.",
+	"description": "A modal dialog using WordPress Interactivity API with a fade transition.",
 	"keywords": [ "modal", "dialog", "popup", "interactive", "overlay" ],
 	"textdomain": "fancy-squares-core-enhancements",
 	"supports": {

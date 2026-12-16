@@ -6,7 +6,7 @@
 defined('ABSPATH') || exit;
 
 /**
- * Add 'show' class to first accordion item when openFirstItem is true.
+ * Add 'fs-open' class to first accordion item when openFirstItem is true.
  * Uses WP_HTML_Tag_Processor to modify the rendered HTML.
  *
  * @param string   $block_content Rendered HTML of the block.
@@ -50,7 +50,7 @@ function fs_accordion_interactive_render_block($block_content, $block) {
 
 	// Find and modify the content div within this item
 	if ($processor->next_tag(['tag_name' => 'div', 'class_name' => 'fs-accordion__content'])) {
-		$processor->add_class('show');
+		$processor->add_class('fs-open');
 		$processor->set_attribute('aria-hidden', 'false');
 	}
 

@@ -1,3 +1,4 @@
+import BlockEdit from '../../components/BlockEdit';
 import { InnerBlocks, useBlockProps } from '@wordpress/block-editor';
 import { useEffect, useMemo } from '@wordpress/element';
 
@@ -100,7 +101,10 @@ export default function Edit( props ) {
 	}, [ autoplay, setAttributes, showPlayPauseButton ] );
 
 	const blockProps = useBlockProps( {
-		className: `fs-carousel-shows-${ previewSlides }-slides`,
+		className: [
+			`fs-carousel-shows-${ previewSlides }-slides`,
+			generatedClassName,
+		].join( ' ' ),
 	} );
 
 	const updateBreakpoint = ( index, updates ) => {
@@ -124,6 +128,7 @@ export default function Edit( props ) {
 
 	return (
 		<>
+			<BlockEdit { ...props } />
 			<CarouselInspectorControls
 				slidesToShow={ slidesToShow }
 				columnGap={ columnGap }

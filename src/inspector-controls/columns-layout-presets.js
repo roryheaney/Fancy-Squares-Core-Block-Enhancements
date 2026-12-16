@@ -1,71 +1,63 @@
-import {
-	getBreakpointAttributeKey,
-	WIDTH_BREAKPOINT_KEYS,
-} from '../config/breakpoints';
+import { extraBreakpointKeys } from '../config/generated/framework-tokens';
 
-const buildWidthClass = ( breakpoint, count ) =>
-	breakpoint
-		? `wp-block-column--column-${ breakpoint }-${ count }`
-		: `wp-block-column--column-${ count }`;
+export const widthKeys = {
+	default: 'fsWidth',
+	'@tablet': 'fsWidthTablet',
+	'@mobile': 'fsWidthMobile',
+	...Object.fromEntries(
+		extraBreakpointKeys.map( ( key ) => [ '@' + key, 'fsWidth_' + key ] )
+	),
+};
+
+export const widthClass = ( viewport, count ) =>
+	'fs-column-width-' +
+	( viewport === 'default' ? '' : viewport.slice( 1 ) + '-' ) +
+	count;
 
 export const COLUMN_LAYOUT_PRESETS = [
 	{
-		value: 'one-mobile-two-md',
-		label: '1 mobile / 2 md+',
-		widths: { '': 12, md: 6 },
-		summary:
-			'This will set Base to 12 columns and Md+ to 6 columns on each current child column.',
+		value: 'two',
+		label: '1 mobile / 2 tablet and desktop',
+		desktop: 6,
+		tablet: 6,
 	},
 	{
-		value: 'one-mobile-three-md',
-		label: '1 mobile / 3 md+',
-		widths: { '': 12, md: 4 },
-		summary:
-			'This will set Base to 12 columns and Md+ to 4 columns on each current child column.',
+		value: 'three',
+		label: '1 mobile / 3 tablet and desktop',
+		desktop: 4,
+		tablet: 4,
 	},
 	{
-		value: 'one-mobile-four-md',
-		label: '1 mobile / 4 md+',
-		widths: { '': 12, md: 3 },
-		summary:
-			'This will set Base to 12 columns and Md+ to 3 columns on each current child column.',
+		value: 'four',
+		label: '1 mobile / 4 tablet and desktop',
+		desktop: 3,
+		tablet: 3,
 	},
 	{
-		value: 'one-mobile-two-md-four-lg',
-		label: '1 mobile / 2 md / 4 lg+',
-		widths: { '': 12, md: 6, lg: 3 },
-		summary:
-			'This will set Base to 12 columns, Md to 6 columns, and Lg+ to 3 columns on each current child column.',
+		value: 'two-four',
+		label: '1 mobile / 2 tablet / 4 desktop',
+		desktop: 3,
+		tablet: 6,
 	},
 ];
 
-export const getColumnsLayoutPreset = ( presetValue ) =>
-	COLUMN_LAYOUT_PRESETS.find( ( preset ) => preset.value === presetValue ) ||
-	null;
+export const getColumnsLayoutPreset = ( value ) =>
+	COLUMN_LAYOUT_PRESETS.find( ( preset ) => preset.value === value );
 
-export const getColumnsLayoutPresetAttributeUpdates = ( presetValue ) => {
-	const preset = getColumnsLayoutPreset( presetValue );
-	if ( ! preset ) {
-		return null;
-	}
+export const getColumnsLayoutResetAttributeUpdates = () =>
+	Object.fromEntries(
+		Object.values( widthKeys ).map( ( key ) => [ key, '' ] )
+	);
 
-	const updates = {};
-
-	for ( const breakpoint of WIDTH_BREAKPOINT_KEYS ) {
-		const count = preset.widths[ breakpoint ];
-		updates[ getBreakpointAttributeKey( 'width', breakpoint ) ] =
-			count === undefined ? '' : buildWidthClass( breakpoint, count );
-	}
-
-	return updates;
-};
-
-export const getColumnsLayoutResetAttributeUpdates = () => {
-	const updates = {};
-
-	for ( const breakpoint of WIDTH_BREAKPOINT_KEYS ) {
-		updates[ getBreakpointAttributeKey( 'width', breakpoint ) ] = '';
-	}
-
-	return updates;
+export const getColumnsLayoutPresetAttributeUpdates = ( value ) => {
+	const preset = getColumnsLayoutPreset( value );
+	return {
+		...getColumnsLayoutResetAttributeUpdates(),
+		fsWidth: widthClass( 'default', preset.desktop ),
+		fsWidthTablet:
+			preset.tablet === preset.desktop
+				? ''
+				: widthClass( '@tablet', preset.tablet ),
+		fsWidthMobile: widthClass( '@mobile', 12 ),
+	};
 };

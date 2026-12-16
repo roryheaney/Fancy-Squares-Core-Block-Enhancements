@@ -3,12 +3,11 @@
 	&__content {
 		margin: 0;
 
-		// Bootstrap 5 collapse base
-		&.collapse:not(.show) {
+		&:not(.fs-open, .fs-transitioning) {
 			display: none;
 		}
 
-		&.collapsing {
+		&.fs-transitioning {
 			height: 0;
 			overflow: hidden;
 			transition: height 0.35s ease;
@@ -22,7 +21,7 @@
 			}
 		}
 
-		&.collapse.show {
+		&.fs-open {
 			display: block;
 		}
 	}
@@ -48,8 +47,8 @@
 	// Show busy cursor during transitions; keep triggers hoverable so hover
 	// styles don't blink. The store (view.js) guards transitions; in multiple-open
 	// mode, unrelated items remain usable, so pointer-events must stay untouched.
-	// Check if ANY item in accordion has .collapsing class
-	&:has(.fs-accordion__content.collapsing) .fs-accordion__trigger {
+	// Check if ANY item in accordion has .fs-transitioning class
+	&:has(.fs-accordion__content.fs-transitioning) .fs-accordion__trigger {
 		cursor: wait;
 	}
 

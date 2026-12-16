@@ -36,7 +36,7 @@ The duplicate/complexity scan excludes:
 - `docs/**`
 - `src/config/generated/**`
 - `src/styles/generated/**`
-- `data/bootstrap-classes/generated-spacing-options.js`
+- `data/utility-classes/generated-spacing-options.js`
 
 ## Reporting Evidence Format
 

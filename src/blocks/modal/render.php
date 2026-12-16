@@ -23,7 +23,7 @@ $show_header = ! isset( $attributes['showHeader'] ) || $attributes['showHeader']
 $title = isset( $attributes['title'] ) ? $attributes['title'] : __( 'Modal Title', 'fancy-squares-core-enhancements' );
 
 // Build wrapper classes
-$classes = [ 'fs-modal', 'fade', 'wp-block-fs-blocks-modal' ];
+$classes = [ 'fs-modal', 'wp-block-fs-blocks-modal' ];
 $classes = fs_core_enhancements_get_sanitized_classes( $classes, $attributes );
 
 // Build dialog classes with fs- prefix
@@ -74,14 +74,14 @@ $wrapper_attributes = get_block_wrapper_attributes( array_merge( [
 	<?php echo $wrapper_attributes; ?>
 	data-wp-interactive="fancySquaresModal"
 	<?php echo wp_interactivity_data_wp_context( $initial_context ); ?>
-	data-wp-class--show="state.currentModalId === context.modalId"
+	data-wp-class--fs-open="state.currentModalId === context.modalId"
 	data-wp-bind--aria-hidden="state.currentModalId === context.modalId ? 'false' : 'true'"
 	data-wp-on--keydown="actions.handleKeydown"
 >
 	<!-- Backdrop -->
 	<div
-		class="fs-modal-backdrop fade"
-		data-wp-class--show="state.currentModalId === context.modalId"
+		class="fs-modal-backdrop"
+		data-wp-class--fs-open="state.currentModalId === context.modalId"
 		data-wp-on--click="actions.handleBackdropClick"
 	></div>
 

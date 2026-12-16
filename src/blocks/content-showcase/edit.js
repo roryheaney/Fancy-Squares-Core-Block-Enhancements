@@ -94,7 +94,7 @@ export default function Edit( props ) {
 	const blockProps = useBlockProps( {
 		className: [
 			'fs-content-showcase',
-			'd-block',
+
 			layoutClass,
 			hideClass,
 			generatedClassName,

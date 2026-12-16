@@ -37,7 +37,7 @@ const jsTokensOutPath = path.resolve(
 const generatedOptionsOutPath = path.resolve(
 	root,
 	'data',
-	'bootstrap-classes',
+	'utility-classes',
 	'generated-spacing-options.js'
 );
 const defaultThemeJsonPath = path.resolve( root, 'theme.json' );
@@ -89,64 +89,18 @@ const SUPPORTED_FRAMEWORK_OPTION_SET_KEYS = new Set( [
 	'borderRadiusOptions',
 ] );
 
-const normalizeFrameworkOptionSets = ( optionSets ) => {
-	if ( ! optionSets || typeof optionSets !== 'object' ) {
-		return {};
-	}
-
-	const normalized = {};
-
-	for ( const [ key, options ] of Object.entries( optionSets ) ) {
+// WordPress settings.custom accepts nested maps of strings or numbers.
+const buildOptionSets = ( optionSets = {} ) => {
+	const result = {};
+	for ( const [ key, labels ] of Object.entries( optionSets ) ) {
 		if ( ! SUPPORTED_FRAMEWORK_OPTION_SET_KEYS.has( key ) ) {
-			continue;
+			throw new Error( '[tokens] Unknown option set: ' + key );
 		}
-
-		if ( ! Array.isArray( options ) || options.length === 0 ) {
-			continue;
-		}
-
-		const normalizedOptions = options
-			.map( ( option ) => {
-				if ( ! option || typeof option !== 'object' ) {
-					return null;
-				}
-
-				const label =
-					typeof option.label === 'string'
-						? option.label.trim()
-						: '';
-				const value =
-					option.value === undefined || option.value === null
-						? ''
-						: String( option.value ).trim();
-
-				if ( ! label ) {
-					return null;
-				}
-
-				return {
-					label,
-					value,
-				};
-			} )
-			.filter( Boolean );
-
-		if ( normalizedOptions.length > 0 ) {
-			normalized[ key ] = normalizedOptions;
-		}
+		result[ key ] = Object.entries( labels ).map(
+			( [ value, label ] ) => ( { label, value } )
+		);
 	}
-
-	return normalized;
-};
-
-const toThemeOptionSets = ( themeJson ) => {
-	const framework = themeJson?.settings?.custom?.framework;
-
-	if ( ! framework || typeof framework !== 'object' ) {
-		return {};
-	}
-
-	return normalizeFrameworkOptionSets( framework.optionSets );
+	return result;
 };
 
 const toThemeOverride = ( themeJson ) => {
@@ -236,7 +190,7 @@ if ( ! defaultTokens ) {
 
 let themeSource = 'default tokens';
 let themeOverride = {};
-let themeOptionSets = {};
+let framework = {};
 
 if ( explicitThemeJsonPath ) {
 	const explicitTheme = readJson( explicitThemeJsonPath );
@@ -248,13 +202,13 @@ if ( explicitThemeJsonPath ) {
 
 	themeSource = 'configured theme';
 	themeOverride = toThemeOverride( explicitTheme );
-	themeOptionSets = toThemeOptionSets( explicitTheme );
+	framework = explicitTheme.settings?.custom?.framework || {};
 } else {
 	const localTheme = readJson( defaultThemeJsonPath );
 	if ( localTheme ) {
 		themeSource = 'plugin-local theme.json';
 		themeOverride = toThemeOverride( localTheme );
-		themeOptionSets = toThemeOptionSets( localTheme );
+		framework = localTheme.settings?.custom?.framework || {};
 	}
 }
 
@@ -292,45 +246,146 @@ const spacingScaleOptions = spacingScaleKeys.map( ( slug ) => ( {
 } ) );
 
 const breakpointKeys = Object.keys( mergedTokens.gridBreakpoints || {} );
-const responsiveBreakpointKeys = breakpointKeys.filter( ( key ) => key !== 'xs' );
+const themeOptionSets = buildOptionSets( framework.optionSets );
+const { blockControls: controls = {}, utilities = {} } = framework;
+const blockControls = {};
+const extraKeys = Object.keys( framework.breakpoints || {} ).filter(
+	( key ) => key !== 'xs'
+);
+const responsiveBreakpointKeys = [ 'tablet', 'mobile', ...extraKeys ];
+for ( const key of extraKeys ) {
+	if (
+		! /^[a-z][a-z0-9]*$/.test( key ) ||
+		[ 'mobile', 'tablet', 'default' ].includes( key )
+	) {
+		throw new Error( '[tokens] Invalid or reserved breakpoint: ' + key );
+	}
+}
+const utilityRules = {};
+const customOptions = Object.entries( utilities ).map(
+	( [ slug, { label, property, value } ] ) => {
+		if (
+			! /^[a-z][a-z0-9-]*$/.test( slug ) ||
+			! label ||
+			! /^[a-z][a-z-]*$/.test( property ) ||
+			typeof value !== 'string' ||
+			! value ||
+			/[;{}@]/.test( value )
+		) {
+			throw new Error( '[tokens] Invalid utility: ' + slug );
+		}
+		utilityRules[ slug ] = { property, value };
+		return { label, value: 'fs-custom-' + slug };
+	}
+);
+const groups = new Set( [
+	'padding',
+	'margin',
+	'gap',
+	'alignItems',
+	'alignSelf',
+	'justifyContent',
+	'order',
+	'display',
+	'position',
+	'zindex',
+	'blendMode',
+] );
+if ( customOptions.length ) {
+	groups.add( 'custom' );
+}
+for ( const [ block, list ] of Object.entries( controls ) ) {
+	const keys = list.trim().split( /\s+/ );
+	if ( keys.some( ( key ) => ! groups.has( key ) ) ) {
+		throw new Error( '[tokens] Unknown utility control for ' + block );
+	}
+	blockControls[ block ] = keys;
+}
 const spacingOptions = buildSpacingOptions( {
 	spacingScaleKeys,
 	spacingScaleMeta,
 	responsiveBreakpointKeys,
 } );
 
+const extraBreakpoints = Object.fromEntries(
+	extraKeys.map( ( key ) => [ key, framework.breakpoints[ key ] ] )
+);
+
 const lines = [
 	'// AUTO-GENERATED by scripts/generate-style-tokens.mjs. DO NOT EDIT.',
 	`// theme source: ${ themeSource }`,
 	'',
-	`$framework-grid-breakpoints: ${ toSassMap( mergedTokens.gridBreakpoints ) } !default;`,
-	`$framework-container-max-widths: ${ toSassMap( mergedTokens.containerMaxWidths ) } !default;`,
-	`$framework-spacing-scale: ${ toSassMap( mergedTokens.spacingScale ) } !default;`,
-	`$framework-container-padding-x: ${ toSassValue( mergedTokens.containerPaddingX ) } !default;`,
+	`$framework-grid-breakpoints: ${ toSassMap(
+		mergedTokens.gridBreakpoints
+	) } !default;`,
+	`$framework-container-max-widths: ${ toSassMap(
+		mergedTokens.containerMaxWidths
+	) } !default;`,
+	`$framework-spacing-scale: ${ toSassMap(
+		mergedTokens.spacingScale
+	) } !default;`,
+	`$framework-container-padding-x: ${ toSassValue(
+		mergedTokens.containerPaddingX
+	) } !default;`,
+	'$framework-extra-breakpoints: ' +
+		toSassMap( extraBreakpoints ) +
+		' !default;',
+	'$framework-utilities: ' + toSassMap( utilityRules ) + ' !default;',
 	'',
 ];
 
 const jsTokenLines = [
 	'// AUTO-GENERATED by scripts/generate-style-tokens.mjs. DO NOT EDIT.',
 	`// theme source: ${ themeSource }`,
-	`export const frameworkTokens = ${ JSON.stringify( mergedTokens, null, '\t' ) };`,
-	`export const frameworkSpacingScaleKeys = ${ JSON.stringify( spacingScaleKeys ) };`,
+	`export const frameworkTokens = ${ JSON.stringify(
+		mergedTokens,
+		null,
+		'\t'
+	) };`,
+	`export const frameworkSpacingScaleKeys = ${ JSON.stringify(
+		spacingScaleKeys
+	) };`,
 	`export const frameworkSpacingScaleOptions = ${ JSON.stringify(
 		spacingScaleOptions,
 		null,
 		'\t'
 	) };`,
-	`export const frameworkBreakpointKeys = ${ JSON.stringify( breakpointKeys ) };`,
-	`export const frameworkOptionSets = ${ JSON.stringify( themeOptionSets, null, '\t' ) };`,
+	`export const frameworkBreakpointKeys = ${ JSON.stringify(
+		breakpointKeys
+	) };`,
+	`export const frameworkOptionSets = ${ JSON.stringify(
+		themeOptionSets,
+		null,
+		'\t'
+	) };`,
+	'export const frameworkBlockControls = ' +
+		JSON.stringify( blockControls ) +
+		';',
+	'export const extraBreakpointKeys = ' + JSON.stringify( extraKeys ) + ';',
 	'',
 ];
 
 const generatedOptionsLines = [
 	'// AUTO-GENERATED by scripts/generate-style-tokens.mjs. DO NOT EDIT.',
 	`// theme source: ${ themeSource }`,
-	`export const paddingOptions = ${ JSON.stringify( spacingOptions.paddingOptions, null, '\t' ) };`,
-	`export const marginOptions = ${ JSON.stringify( spacingOptions.marginOptions, null, '\t' ) };`,
-	`export const gapOptions = ${ JSON.stringify( spacingOptions.gapOptions, null, '\t' ) };`,
+	`export const paddingOptions = ${ JSON.stringify(
+		spacingOptions.paddingOptions,
+		null,
+		'\t'
+	) };`,
+	`export const marginOptions = ${ JSON.stringify(
+		spacingOptions.marginOptions,
+		null,
+		'\t'
+	) };`,
+	`export const gapOptions = ${ JSON.stringify(
+		spacingOptions.gapOptions,
+		null,
+		'\t'
+	) };`,
+	'export const customOptions = ' +
+		JSON.stringify( customOptions, null, '\t' ) +
+		';',
 	'',
 ];
 

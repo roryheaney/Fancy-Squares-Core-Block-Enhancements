@@ -9,6 +9,10 @@
 	"keywords": [ "showcase", "accordion", "gallery", "layout" ],
 	"textdomain": "fancy-squares-core-enhancements",
 	"supports": {
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
 		"html": false,
 		"anchor": true,
 		"__experimentalLayout": true,

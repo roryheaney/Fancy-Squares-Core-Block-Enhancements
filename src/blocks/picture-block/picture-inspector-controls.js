@@ -226,7 +226,7 @@ export default function PictureInspectorControls( {
 					checked={ showValues }
 					onChange={ setShowValues }
 					help={ __(
-						'Display Bootstrap class names instead of labels.',
+						'Display class names instead of labels.',
 						'fancy-squares-core-enhancements'
 					) }
 					style={ { marginBottom: '20px' } }

@@ -1,3 +1,6 @@
+import { frameworkBlockControls } from './generated/framework-tokens';
+import { bleedCoverOptions } from './framework-option-sets';
+
 const ALL_SPACING_SIDES = [
 	'all',
 	'horizontal',
@@ -9,32 +12,15 @@ const ALL_SPACING_SIDES = [
 ];
 const EDGE_SPACING_SIDES = [ 'top', 'right', 'bottom', 'left' ];
 
-const SHARED_SPACING_CONFIG = {
-	allowedPaddingControls: ALL_SPACING_SIDES,
-	allowedPositiveMarginControls: ALL_SPACING_SIDES,
-};
-
 const FS_SHARED_CLASS_OPTIONS = [ 'display', 'position', 'zindex' ];
 
 const createFsSharedConfig = ( overrides = {} ) => ( {
 	classOptions: [ ...FS_SHARED_CLASS_OPTIONS ],
-	...SHARED_SPACING_CONFIG,
 	...overrides,
 } );
 
-export const ALLOWED_BLOCKS = [
-	'core/paragraph',
-	'core/columns',
-	'core/column',
-	'core/cover',
-	'core/group',
-	'core/image',
-];
-
-export const BLOCK_CONFIG = {
+const config = {
 	'core/paragraph': {
-		allowedPaddingControls: [ 'top', 'bottom' ],
-		allowedPositiveMarginControls: [ 'all', 'vertical' ],
 		allowedNegativeMarginControls: EDGE_SPACING_SIDES,
 	},
 	'core/columns': {
@@ -42,7 +28,6 @@ export const BLOCK_CONFIG = {
 	},
 	'core/column': {
 		hasWidthControls: true,
-		allowedPaddingControls: ALL_SPACING_SIDES,
 	},
 	'core/cover': {
 		dropdown: {
@@ -51,16 +36,12 @@ export const BLOCK_CONFIG = {
 			default: '',
 			options: [
 				{ label: 'None', value: '' },
-				{ label: 'Featured', value: 'wp-block-cover--featured' },
+				{ label: 'Featured', value: 'fs-cover-featured' },
+				...bleedCoverOptions,
 			],
 		},
 	},
-	'core/group': {
-		allowedPositiveMarginControls: [ 'bottom' ],
-	},
-	'core/image': {
-		allowedPaddingControls: ALL_SPACING_SIDES,
-	},
+	'fs-blocks/modal': {},
 	'fs-blocks/tabs-interactive': createFsSharedConfig(),
 	'fs-blocks/advanced-dropdown': createFsSharedConfig(),
 	'fs-blocks/accordion-interactive': createFsSharedConfig(),
@@ -75,3 +56,20 @@ export const BLOCK_CONFIG = {
 		allowedNegativeMarginControls: ALL_SPACING_SIDES,
 	} ),
 };
+
+for ( const [ slug, groups ] of Object.entries( frameworkBlockControls ) ) {
+	const name =
+		'fs-blocks/' + slug in config ? 'fs-blocks/' + slug : 'core/' + slug;
+	const block = config[ name ] || {};
+	config[ name ] = {
+		...block,
+		classOptions: [
+			...new Set( [ ...( block.classOptions || [] ), ...groups ] ),
+		],
+	};
+}
+
+export const BLOCK_CONFIG = config;
+export const ALLOWED_BLOCKS = Object.keys( config ).filter( ( name ) =>
+	name.startsWith( 'core/' )
+);

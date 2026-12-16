@@ -48,7 +48,7 @@
 		"build": "npm run tokens:site && rimraf build && wp-scripts build --source-path=src --experimental-modules && npm run prune:style-stubs && npm run audit:class-coverage",
 		"build:ci": "npm run tokens:ci && rimraf build && wp-scripts build --source-path=src --experimental-modules && npm run prune:style-stubs && npm run audit:class-coverage",
 		"start": "npm run tokens:site && wp-scripts start --source-path=src --experimental-modules",
-		"prune:style-stubs": "rimraf build/frontend-styles.js build/utilities.js",
+		"prune:style-stubs": "rimraf build/frontend-styles.js build/utilities.js build/columns-mobile.js build/columns-tablet.js build/utilities-mobile.js build/utilities-tablet.js",
 		"audit:class-coverage": "node scripts/audit-class-coverage.mjs",
 		"check:regression-quality": "node scripts/check-regression-quality.mjs --core-only",
 		"check:regression-quality:plugin": "node scripts/check-regression-quality.mjs",

@@ -271,25 +271,6 @@ function fs_core_enhancements_is_frontend_style_token( $token ) {
  * @return bool
  */
 function fs_core_enhancements_block_needs_utilities( $attrs ) {
-	if ( ! is_array( $attrs ) ) {
-		return false;
-	}
-
-	foreach ( $attrs as $key => $value ) {
-		if ( ! is_string( $key ) ) {
-			continue;
-		}
-
-		$is_spacing_attribute =
-			0 === strpos( $key, 'padding' ) ||
-			0 === strpos( $key, 'margin' ) ||
-			0 === strpos( $key, 'negativeMargin' );
-
-		if ( $is_spacing_attribute && is_string( $value ) && '' !== trim( $value ) ) {
-			return true;
-		}
-	}
-
 	foreach ( fs_core_enhancements_extract_tokens_from_attrs( $attrs ) as $token ) {
 		if ( fs_core_enhancements_is_utility_token( $token ) ) {
 			return true;

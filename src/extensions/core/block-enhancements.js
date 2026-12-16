@@ -1,41 +1,8 @@
 import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
-import { useEffect } from '@wordpress/element';
-import { useDispatch, useSelect } from '@wordpress/data';
-
 import ColumnsListControl from '../../inspector-controls/columns-list-control.js';
 import MediaControls from '../../inspector-controls/media-controls.js';
 import ModalButtonControl from '../../inspector-controls/modal-button-control.js';
-import {
-	getBreakpointAttributeKey,
-	WIDTH_BREAKPOINT_KEYS,
-} from '../../config/breakpoints';
-
-const WIDTH_ATTR_KEYS = WIDTH_BREAKPOINT_KEYS.map( ( breakpointKey ) =>
-	getBreakpointAttributeKey( 'width', breakpointKey )
-);
-
-const applyBootstrapStyle = ( className = '' ) => {
-	if ( className.includes( 'is-style-bootstrap' ) ) {
-		return className;
-	}
-	const cleaned = className
-		.replace( 'is-style-default', '' )
-		.replace( /\s+/g, ' ' )
-		.trim();
-	return cleaned ? `${ cleaned } is-style-bootstrap` : 'is-style-bootstrap';
-};
-
-const removeBootstrapStyle = ( className = '' ) => {
-	if ( ! className.includes( 'is-style-bootstrap' ) ) {
-		return className;
-	}
-	return className
-		.replace( 'is-style-bootstrap', '' )
-		.replace( /\s+/g, ' ' )
-		.trim();
-};
-
 const withCustomAttributes = ( settings, name ) => {
 	if ( ! settings?.attributes ) {
 		return settings;
@@ -118,85 +85,17 @@ addFilter(
 
 const withInspectorControls = createHigherOrderComponent( ( BlockEdit ) => {
 	return ( props ) => {
-		const { clientId, name } = props;
-		const { updateBlockAttributes } = useDispatch( 'core/block-editor' );
+		const { name } = props;
 
-		const isColumnsBlock = name === 'core/columns';
-		const isMediaBlock =
-			name === 'core/video' ||
-			name === 'core/cover' ||
-			name === 'core/image';
-		const isModalButtonBlock = name === 'core/button';
-
-		const { hasCustomChildWidths, className } = useSelect(
-			( select ) => {
-				if ( ! isColumnsBlock ) {
-					return {
-						hasCustomChildWidths: false,
-						className: '',
-					};
-				}
-
-				const blockEditor = select( 'core/block-editor' );
-				const childIds = blockEditor.getBlockOrder( clientId ) || [];
-				const parentAtts =
-					blockEditor.getBlockAttributes( clientId ) || {};
-
-				const hasCustom = childIds.some( ( childId ) => {
-					const childAtts =
-						blockEditor.getBlockAttributes( childId ) || {};
-					return WIDTH_ATTR_KEYS.some( ( key ) => {
-						const value = childAtts[ key ];
-						return value && value !== 'auto';
-					} );
-				} );
-
-				return {
-					hasCustomChildWidths: hasCustom,
-					className: parentAtts.className || '',
-				};
-			},
-			[ clientId, isColumnsBlock ]
-		);
-
-		useEffect( () => {
-			if ( ! isColumnsBlock ) {
-				return;
-			}
-
-			if ( hasCustomChildWidths ) {
-				const nextClassName = applyBootstrapStyle( className );
-				if ( nextClassName !== className ) {
-					updateBlockAttributes( clientId, {
-						className: nextClassName,
-					} );
-				}
-				return;
-			}
-
-			const nextClassName = removeBootstrapStyle( className );
-			if ( nextClassName !== className ) {
-				updateBlockAttributes( clientId, {
-					className: nextClassName,
-				} );
-			}
-		}, [
-			isColumnsBlock,
-			hasCustomChildWidths,
-			className,
-			clientId,
-			updateBlockAttributes,
-		] );
-
-		if ( isColumnsBlock ) {
+		if ( name === 'core/columns' ) {
 			return <ColumnsListControl BlockEdit={ BlockEdit } { ...props } />;
 		}
 
-		if ( isMediaBlock ) {
+		if ( [ 'core/video', 'core/cover', 'core/image' ].includes( name ) ) {
 			return <MediaControls BlockEdit={ BlockEdit } { ...props } />;
 		}
 
-		if ( isModalButtonBlock ) {
+		if ( name === 'core/button' ) {
 			return <ModalButtonControl BlockEdit={ BlockEdit } { ...props } />;
 		}
 

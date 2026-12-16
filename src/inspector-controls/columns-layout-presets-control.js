@@ -9,7 +9,6 @@ import { useDispatch, useSelect } from '@wordpress/data';
 
 import {
 	COLUMN_LAYOUT_PRESETS,
-	getColumnsLayoutPreset,
 	getColumnsLayoutPresetAttributeUpdates,
 	getColumnsLayoutResetAttributeUpdates,
 } from './columns-layout-presets';
@@ -41,12 +40,8 @@ export default function ColumnsLayoutPresetsControl( { clientId } ) {
 		[ clientId ]
 	);
 
-	const selectedPresetConfig = getColumnsLayoutPreset( selectedPreset );
-
 	const applyPreset = () => {
-		const updates =
-			getColumnsLayoutPresetAttributeUpdates( selectedPreset );
-		if ( ! updates || childColumns.length === 0 ) {
+		if ( childColumns.length === 0 ) {
 			setNotice( {
 				status: 'warning',
 				message: NO_CHILD_COLUMNS_WARNING,
@@ -54,9 +49,9 @@ export default function ColumnsLayoutPresetsControl( { clientId } ) {
 			return;
 		}
 
-		childColumns.forEach( ( childId ) => {
-			updateBlockAttributes( childId, updates );
-		} );
+		const updates =
+			getColumnsLayoutPresetAttributeUpdates( selectedPreset );
+		updateBlockAttributes( childColumns, updates );
 
 		setNotice( {
 			status: 'success',
@@ -77,9 +72,7 @@ export default function ColumnsLayoutPresetsControl( { clientId } ) {
 
 		const updates = getColumnsLayoutResetAttributeUpdates();
 
-		childColumns.forEach( ( childId ) => {
-			updateBlockAttributes( childId, updates );
-		} );
+		updateBlockAttributes( childColumns, updates );
 
 		setNotice( {
 			status: 'success',
@@ -110,11 +103,7 @@ export default function ColumnsLayoutPresetsControl( { clientId } ) {
 					setNotice( null );
 				} }
 			/>
-			{ selectedPresetConfig?.summary && (
-				<p className="greyd-inspector-help">
-					{ selectedPresetConfig.summary }
-				</p>
-			) }
+
 			<Button variant="secondary" onClick={ applyPreset }>
 				Apply layout preset
 			</Button>

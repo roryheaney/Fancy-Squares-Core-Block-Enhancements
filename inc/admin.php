@@ -183,27 +183,8 @@ function fs_core_enhancements_enqueue_utilities_css() {
 		return;
 	}
 
-	$plugin_url = plugin_dir_url( dirname( __DIR__ ) . '/fancy-squares-core-enhancements.php' );
-	$plugin_dir = plugin_dir_path( dirname( __DIR__ ) . '/fancy-squares-core-enhancements.php' );
-
-	if ( ! file_exists( $plugin_dir . 'build/utilities.css' ) ) {
-		return;
-	}
-
-	$asset_file = $plugin_dir . 'build/utilities.asset.php';
-	if ( file_exists( $asset_file ) ) {
-		$asset = include $asset_file;
-		$version = $asset['version'] ?? '1.0.0';
-	} else {
-		$version = '1.0.0';
-	}
-
-	wp_enqueue_style(
-		'fs-core-enhancements-utilities',
-		$plugin_url . 'build/utilities.css',
-		[],
-		$version
-	);
+	wp_enqueue_style( 'fs-core-enhancements-utilities' );
+	fs_core_enhancements_enqueue_viewport_styles( 'utilities', 'fs-core-enhancements-utilities' );
 }
 add_action(
 	'enqueue_block_assets',

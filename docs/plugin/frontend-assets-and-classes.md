@@ -35,25 +35,12 @@ Utilities mode now defaults to `both` (Editor + front end).
 - Allowed values: `off`, `editor`, `both`
 - Admin UI: **Settings > Fancy Squares Blocks**
 
-## Framework Compatibility Layer
+## Responsive styles
 
-`src/styles/components/_framework-compat.scss` is an internal compatibility layer compiled into plugin CSS bundles. It provides required class families used by plugin output without requiring full Bootstrap to be present:
-
-- `alert-*`
-- `border-*`
-- `rounded-*`
-
-## Class Support Matrix
-
-| Family | Source Control | CSS Bundle | Enqueue Trigger |
-| --- | --- | --- | --- |
-| `wp-block-column--column*` | `core/column` Width Settings (`src/components/WidthControl.js`) | `build/frontend-styles.css` (`src/styles/components/_columns.scss`) | Manifest-backed detection via `fs_core_enhancements_is_frontend_style_token()` |
-| `wp-block-columns--constrained`, `is-style-bootstrap` | `core/columns` Constrain toggle + parent class updates | `build/frontend-styles.css` (`src/styles/components/_columns.scss`) | Manifest-backed detection via `fs_core_enhancements_is_frontend_style_token()` |
-| `cover-negative-margin-left/right` | `core/cover` Bleed dropdown | `build/frontend-styles.css` (`src/assets/scss/_cover-block.scss`) | Manifest-backed detection via `fs_core_enhancements_is_frontend_style_token()` |
-| `fs-cover-embed-background` | `core/cover` embed mode | Inline style on injected iframe (`inc/render-filters/cover.php`) | Render filter injects iframe when `useEmbedBackground` and valid YouTube/Vimeo URL are present |
-| `alert-*` | `fs-blocks/alert` style selector | `build/frontend-styles.css` (`src/styles/components/_framework-compat.scss`) | Explicit `fs-blocks/alert` route + manifest-backed token detection |
-| `border-*`, `rounded-*` | `fs-blocks/dynamic-picture-block` controls | `build/frontend-styles.css` (`src/styles/components/_framework-compat.scss`) | Manifest-backed detection via `fs_core_enhancements_is_frontend_style_token()` |
-| Spacing/display/flex/gap/position/z-index/blend | Token fields + spacing controls | `build/utilities.css` | Manifest-backed detection via `fs_core_enhancements_is_utility_token()` |
+- `frontend-styles.css` supplies column widths, Cover bleed, alert variants and picture borders. `_block-utilities.scss` contains the alert, border and radius rules.
+- `utilities.css` supplies optional `fs-` utility classes, including spacing for RichText spans.
+- Tablet and Mobile stylesheets use `wp_get_viewport_media_queries()` for both editor and frontend. Extra theme minimum widths are compiled into the base stylesheets.
+- `fs-column-width-6` spans half a row. `fs-column-width-mobile-12` overrides the width on mobile. The parent wraps automatically when a direct child has a width class.
 
 ## Quick Troubleshooting
 

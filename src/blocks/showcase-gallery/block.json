@@ -11,6 +11,10 @@
 	"ancestor": [ "fs-blocks/content-showcase" ],
 	"usesContext": [ "fs-blocks/content-showcase/accordionData" ],
 	"supports": {
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
 		"html": false,
 		"anchor": true,
 		"interactivity": true

@@ -34,42 +34,25 @@ const runPresetHelperChecks = ( { root, addFailure } ) => {
 
 	requireSnippets(
 		helperPath,
-		helperContent,
+		helperContent.replace( /\s+/g, ' ' ),
 		[
-			{ description: '2-up preset value', snippet: "value: 'one-mobile-two-md'" },
-			{ description: '3-up preset value', snippet: "value: 'one-mobile-three-md'" },
-			{ description: '4-up preset value', snippet: "value: 'one-mobile-four-md'" },
-			{
-				description: 'lg preset value',
-				snippet: "value: 'one-mobile-two-md-four-lg'",
-			},
-			{
-				description: '2-up widths map',
-				snippet: "widths: { '': 12, md: 6 }",
-			},
-			{
-				description: '3-up widths map',
-				snippet: "widths: { '': 12, md: 4 }",
-			},
-			{
-				description: '4-up widths map',
-				snippet: "widths: { '': 12, md: 3 }",
-			},
-			{
-				description: 'lg preset widths map',
-				snippet: "widths: { '': 12, md: 6, lg: 3 }",
-			},
-			{
-				description: 'WIDTH_BREAKPOINT_KEYS import',
-				snippet: 'WIDTH_BREAKPOINT_KEYS',
-			},
+			...[
+				[ 'two', '1 mobile / 2 tablet and desktop', 6, 6 ],
+				[ 'three', '1 mobile / 3 tablet and desktop', 4, 4 ],
+				[ 'four', '1 mobile / 4 tablet and desktop', 3, 3 ],
+				[ 'two-four', '1 mobile / 2 tablet / 4 desktop', 3, 6 ],
+			].map( ( [ value, label, desktop, tablet ] ) => ( {
+				description: value + ' preset widths',
+				snippet: `value: '${ value }', label: '${ label }', desktop: ${ desktop }, tablet: ${ tablet },`,
+			} ) ),
+			{ description: 'extra theme widths', snippet: 'extraBreakpointKeys.map(' },
+			{ description: 'clear all width keys', snippet: 'Object.values( widthKeys )' },
+			{ description: 'desktop width', snippet: "fsWidth: widthClass( 'default', preset.desktop )" },
+			{ description: 'tablet width', snippet: "widthClass( '@tablet', preset.tablet )" },
+			{ description: 'mobile width', snippet: "fsWidthMobile: widthClass( '@mobile', 12 )" },
 			{
 				description: 'reset helper export',
 				snippet: 'export const getColumnsLayoutResetAttributeUpdates',
-			},
-			{
-				description: 'buildWidthClass helper',
-				snippet: 'buildWidthClass',
 			},
 		],
 		addFailure
@@ -102,7 +85,7 @@ const runPresetUiChecks = ( { root, addFailure } ) => {
 				{ description: 'explicit apply button', snippet: 'Apply layout preset' },
 				{
 					description: 'child column update call',
-					snippet: 'updateBlockAttributes( childId, updates );',
+					snippet: 'updateBlockAttributes( childColumns, updates );',
 				},
 				{ description: 'success confirmation', snippet: 'Layout preset applied to' },
 				{
@@ -175,19 +158,19 @@ const runPresetDocsChecks = ( { root, addFailure } ) => {
 				},
 				{
 					description: '2-up preset docs',
-					snippet: '`1 mobile / 2 md+`',
+					snippet: '`1 mobile / 2 tablet and desktop`',
 				},
 				{
-					description: 'md breakpoint docs',
-					snippet: 'Base to 12 columns and Md+',
+					description: 'viewport inheritance docs',
+					snippet: 'Tablet and Mobile inherit the default independently.',
 				},
 				{
-					description: 'lg preset docs',
-					snippet: '`1 mobile / 2 md / 4 lg+`',
+					description: 'tablet and desktop preset docs',
+					snippet: '`1 mobile / 2 tablet / 4 desktop`',
 				},
 				{
 					description: 'reset docs',
-					snippet: 'Reset removes applied widths',
+					snippet: '**Reset columns** clears all custom widths',
 				},
 			],
 			addFailure
@@ -210,12 +193,12 @@ const runPresetDocsChecks = ( { root, addFailure } ) => {
 				{
 					description: 'preset UI source docs',
 					snippet:
-						'Parent preset UI: `src/inspector-controls/columns-layout-presets-control.js`',
+						'`src/inspector-controls/columns-layout-presets-control.js`',
 				},
 				{
 					description: 'preset mapping source docs',
 					snippet:
-						'Preset mapping: `src/inspector-controls/columns-layout-presets.js`',
+						'`src/inspector-controls/columns-layout-presets.js`',
 				},
 			],
 			addFailure

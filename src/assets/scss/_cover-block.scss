@@ -74,8 +74,8 @@
 		}
 	}
 
-	&.cover-negative-margin-right,
-	&.cover-negative-margin-left {
+	&.fs-cover-bleed-right,
+	&.fs-cover-bleed-left {
 		background-color: #000;
 		overflow: visible;
 		position: relative;               // containing block
@@ -96,7 +96,7 @@
 	}
 
 	/* ─────────── Push to the RIGHT ─────────── */
-	&.cover-negative-margin-right {
+	&.fs-cover-bleed-right {
 
 		@media (min-width: 1024px) {
 
@@ -125,7 +125,7 @@
 	}
 
 	/* ─────────── Push to the LEFT ─────────── */
-	&.cover-negative-margin-left {
+	&.fs-cover-bleed-left {
 
 		@media (min-width: 1024px) {
 
@@ -168,8 +168,8 @@
 
 	.wp-block-cover {
 
-		&.cover-negative-margin-left,
-		&.cover-negative-margin-right {
+		&.fs-cover-bleed-left,
+		&.fs-cover-bleed-right {
 
 			/* override container width only – media rules above react automatically */
 			@media (min-width: 1200px) {

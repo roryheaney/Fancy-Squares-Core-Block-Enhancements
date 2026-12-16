@@ -61,8 +61,13 @@ labels rather than embedding theme names or developer filesystem paths.
 
 ## Theme Fields Consumed
 
+[Theme configuration](theme-configuration.md) covers the [complete example](../../examples/theme.json). WordPress reads `settings.viewport` from the active theme. The generator reads the following settings.
+
 - `settings.spacing.spacingSizes`
 - `settings.spacing.spacingScale`
+- `settings.custom.framework.blockControls`
+- `settings.custom.framework.utilities`
+- `settings.custom.framework.spacingScale`
 - `settings.custom.framework.optionSets`
 - `settings.custom.framework.breakpoints`
 - `settings.custom.framework.containerMaxWidths`
@@ -75,7 +80,7 @@ labels rather than embedding theme names or developer filesystem paths.
   - `settings.spacing.spacingScale`
   - `settings.custom.framework.spacingScale` (legacy)
   - `data/style-tokens.default.json`
-- Include slug `0` if you need explicit zero utility classes (for example `p-0`, `m-0`).
+- Include slug `0` if you need explicit zero utility classes (for example `fs-padding-0`, `fs-margin-0`).
 
 ## Key Files
 
@@ -85,5 +90,5 @@ labels rather than embedding theme names or developer filesystem paths.
 - Generated artifacts:
   - `src/config/generated/**`
   - `src/styles/generated/**`
-  - `data/bootstrap-classes/generated-spacing-options.js`
+  - `data/utility-classes/generated-spacing-options.js`
   - `build/**`

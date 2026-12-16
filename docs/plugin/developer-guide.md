@@ -29,16 +29,7 @@ Typical custom block flow:
 
 ### Add a core block to extension UI
 
-1. Add block name to `ALLOWED_BLOCKS`.
-2. Add matching config entry in `BLOCK_CONFIG`.
-3. Add any new token groups to `data/bootstrap-classes/` and `src/config/class-options-map.js`.
-4. Build and verify inspector behavior.
-
-Register an enhancement only when its configuration exposes current behavior.
-Do not add empty configuration entries or disabled future-control stubs. The
-shared token map contains only `display`, `position`, and `zindex`; raw option
-datasets also serve the span formatter and coverage audit and are independent
-of that map.
+For per-theme utility groups, follow [Theme configuration](theme-configuration.md). The block configuration derives `ALLOWED_BLOCKS` from enabled core entries. For new built-in controls, add the behavior to `src/config/blockConfig.js` and register corresponding class families in `data/class-families.json`. The editor and the CSS audit use `src/config/viewport-options.mjs` to insert breakpoint names.
 
 ### Add a custom block with extension controls
 
@@ -65,17 +56,11 @@ must use this name.
 2. Add inspector UI in `src/inspector-controls/`.
 3. Add server render filters in `inc/render-filters/` when needed.
 
-## Width Settings
+## Responsive controls
 
-- UI: `src/components/WidthControl.js`, `src/components/WidthControls.js`
-- Parent preset UI: `src/inspector-controls/columns-layout-presets-control.js`
-- Preset mapping: `src/inspector-controls/columns-layout-presets.js`
-- Class generation: `src/utils/helpers.js`
-- Parent class update (`is-style-bootstrap`): `src/extensions/core/block-enhancements.js`
-- Regression checks: `scripts/lib/regression-columns-preset-checks.mjs`
+`src/components/BlockEdit.js` reads `getSelectedBlockStyleState`. Viewport overrides use the `style-state` inspector slot. `SpacingControls.js` edits the selected margin with `getStyleForState` and `setStyleForState`. `WidthControls.js` writes one column width at a time. The parent wraps based on direct child width classes in `src/styles/components/_columns.scss`.
 
-The core enhancement effect derives the parent style from child width values.
-Width controls edit the child only; no manual parent-style action is required.
+The parent preset panel in `src/inspector-controls/columns-layout-presets-control.js` applies a single update to the direct child columns. `src/inspector-controls/columns-layout-presets.js` defines the preset widths and reset keys, including extra breakpoints.
 
 ## Custom Block Deployment
 
@@ -99,6 +84,6 @@ the compiled plugin ZIP for new installations.
   - `build/**`
   - `src/config/generated/**`
   - `src/styles/generated/**`
-  - `data/bootstrap-classes/generated-spacing-options.js`
+  - `data/utility-classes/generated-spacing-options.js`
 - Keep `block.json` at `apiVersion: 3`.
 - Sanitize dynamic classes in server render output.

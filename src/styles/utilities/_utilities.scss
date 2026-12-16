@@ -1,0 +1,180 @@
+@use "sass:map";
+@use "../foundation/settings" as *;
+
+@mixin spacing($suffix) {
+	$sides: (
+		"": (
+			"",
+		),
+		"-top": (
+			top,
+		),
+		"-right": (
+			right,
+		),
+		"-bottom": (
+			bottom,
+		),
+		"-left": (
+			left,
+		),
+		"-horizontal": (
+			left,
+			right,
+		),
+		"-vertical": (
+			top,
+			bottom,
+		),
+	);
+
+	@each $side, $edges in $sides {
+
+		@each $edge in $edges {
+			$part: if($edge == "", "", "-#{$edge}");
+			.fs-margin#{$side}#{$suffix}-auto {
+				margin#{$part}: auto !important;
+			}
+
+			@each $slug, $size in $framework-spacing-scale {
+				.fs-padding#{$side}#{$suffix}-#{$slug} {
+					padding#{$part}: $size !important;
+				}
+				.fs-margin#{$side}#{$suffix}-#{$slug} {
+					margin#{$part}: $size !important;
+				}
+
+				@if "#{$slug}" != "0" {
+					.fs-margin#{$side}#{$suffix}-negative-#{$slug} {
+						margin#{$part}: calc(-1 * #{$size}) !important;
+					}
+				}
+			}
+		}
+	}
+}
+
+@mixin render($suffix: "") {
+
+	@include spacing($suffix);
+
+	@each $display in none, inline, inline-block, block, grid, inline-grid,
+		table, table-row, table-cell, flex, inline-flex
+	{
+		.fs-display#{$suffix}-#{$display} {
+			display: $display !important;
+		}
+	}
+
+	@each $position in static, relative, absolute, fixed, sticky {
+		.fs-position#{$suffix}-#{$position} {
+			position: $position !important;
+		}
+	}
+
+	@each $name,
+		$property in (top: top, bottom: bottom, start: left, end: right)
+	{
+
+		@each $value in 0, 50, 100 {
+			.fs-#{$name}#{$suffix}-#{$value} {
+				#{$property}: $value * 1% !important;
+			}
+		}
+	}
+	.fs-translate-middle#{$suffix}-x {
+		transform: translateX(-50%) !important;
+	}
+	.fs-translate-middle#{$suffix}-y {
+		transform: translateY(-50%) !important;
+	}
+	.fs-translate-middle#{$suffix} {
+		transform: translate(-50%, -50%) !important;
+	}
+
+	@each $key, $value in (negative-1: -1, 0: 0, 1: 1, 2: 2, 3: 3) {
+		.fs-z-index#{$suffix}-#{$key} {
+			z-index: $value !important;
+		}
+	}
+
+	@each $name,
+		$value
+			in (
+				auto: auto,
+				start: flex-start,
+				end: flex-end,
+				center: center,
+				baseline: baseline,
+				stretch: stretch
+			)
+	{
+		.fs-align-self#{$suffix}-#{$name} {
+			align-self: $value !important;
+		}
+	}
+
+	@each $key,
+		$value in (first: -1, 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, last: 6)
+	{
+		.fs-order#{$suffix}-#{$key} {
+			order: $value !important;
+		}
+	}
+
+	@each $slug, $size in $framework-spacing-scale {
+
+		@each $prop in gap, row-gap, column-gap {
+			.fs-#{$prop}#{$suffix}-#{$slug} {
+				#{$prop}: $size !important;
+			}
+		}
+	}
+
+	@if $suffix != "" {
+
+		@each $name,
+			$value
+				in (
+					start: flex-start,
+					end: flex-end,
+					center: center,
+					between: space-between
+				)
+		{
+			:root .fs-justify-content#{$suffix}-#{$name} {
+				justify-content: $value !important;
+			}
+		}
+
+		@each $name,
+			$value
+				in (
+					start: flex-start,
+					end: flex-end,
+					center: center,
+					baseline: baseline,
+					stretch: stretch
+				)
+		{
+			:root .fs-align-items#{$suffix}-#{$name} {
+				align-items: $value !important;
+			}
+		}
+	}
+
+	@each $mode in normal, multiply, screen, overlay, darken, lighten,
+		color-dodge, color-burn, hard-light, soft-light, difference, exclusion,
+		hue, saturation, color, luminosity
+	{
+		.fs-mix-blend#{$suffix}-#{$mode} {
+			mix-blend-mode: $mode !important;
+		}
+	}
+
+	@each $slug, $rule in $custom-utilities {
+		.fs-custom#{$suffix}-#{$slug} {
+			#{map.get($rule, property)}: map.get($rule, value) !important;
+		}
+	}
+}

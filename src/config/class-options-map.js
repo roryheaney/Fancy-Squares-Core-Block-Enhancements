@@ -1,35 +1,56 @@
-import { RESPONSIVE_BREAKPOINT_KEYS } from './breakpoints';
-import { filterTokenOptions } from './option-coverage.mjs';
+import { extraBreakpointKeys } from './generated/framework-tokens';
+import { viewportToken } from './viewport-options.mjs';
 
-let classOptionsMapPromise = null;
+const forViewport = ( options, viewport ) =>
+	options.map( ( { label, value } ) => ( {
+		label: label + ' (' + viewport + ')',
+		value: viewportToken( value, viewport ),
+	} ) );
 
-const getClassOptionsMap = ( optionsModule ) => ( {
-	display: {
-		options: filterTokenOptions(
-			optionsModule.displayOptions,
-			RESPONSIVE_BREAKPOINT_KEYS
+const groupByViewport = ( options, responsiveOnly = false ) => ( {
+	default: [
+		...( responsiveOnly ? [] : options ),
+		...extraBreakpointKeys.flatMap( ( key ) =>
+			forViewport( options, key )
 		),
-	},
-	position: {
-		options: filterTokenOptions(
-			optionsModule.positionOptions,
-			RESPONSIVE_BREAKPOINT_KEYS
-		),
-	},
-	zindex: {
-		options: filterTokenOptions(
-			optionsModule.zindexOptions,
-			RESPONSIVE_BREAKPOINT_KEYS
-		),
-	},
+	],
+	'@tablet': forViewport( options, 'tablet' ),
+	'@mobile': forViewport( options, 'mobile' ),
 } );
 
-export const loadClassOptionsMap = async () => {
+export const viewportOptions = ( options ) =>
+	Object.values( groupByViewport( options ) ).flat();
+
+const spacingOptions = ( options ) => ( {
+	default: options.filter(
+		( { value } ) => ! /-(tablet|mobile)-/.test( value )
+	),
+	'@mobile': options.filter( ( { value } ) => value.includes( '-mobile-' ) ),
+	'@tablet': options.filter( ( { value } ) => value.includes( '-tablet-' ) ),
+} );
+
+let classOptionsMapPromise;
+export const loadClassOptionsMap = () => {
 	if ( ! classOptionsMapPromise ) {
 		classOptionsMapPromise = import(
-			'../../data/bootstrap-classes/index.js'
-		).then( ( module ) => getClassOptionsMap( module ) );
+			'../../data/utility-classes/index.js'
+		).then( ( options ) => ( {
+			display: groupByViewport( options.displayOptions ),
+			position: groupByViewport( options.positionOptions ),
+			zindex: groupByViewport( options.zindexOptions ),
+			padding: spacingOptions( options.paddingOptions ),
+			margin: spacingOptions( options.marginOptions ),
+			gap: spacingOptions( options.gapOptions ),
+			alignSelf: groupByViewport( options.selfAlignmentOptions ),
+			alignItems: groupByViewport( options.alignItemsOptions, true ),
+			justifyContent: groupByViewport(
+				options.justifyContentOptions,
+				true
+			),
+			order: groupByViewport( options.orderOptions ),
+			blendMode: groupByViewport( options.blendModeOptions ),
+			custom: groupByViewport( options.customOptions ),
+		} ) );
 	}
-
 	return classOptionsMapPromise;
 };

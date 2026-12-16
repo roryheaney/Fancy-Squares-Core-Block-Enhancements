@@ -1,186 +1,79 @@
-// components/SpacingControls.js
-import { Icon, PanelBody, TabPanel } from '@wordpress/components';
-import {
-	sidesAll,
-	sidesHorizontal,
-	sidesVertical,
-	sidesTop,
-	sidesRight,
-	sidesBottom,
-	sidesLeft,
-} from '@wordpress/icons';
+import { getStyleForState, setStyleForState } from '@wordpress/block-editor';
+import { PanelBody, SelectControl } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
+import { frameworkSpacingScaleOptions } from '../config/generated/framework-tokens';
 
-import SpacingControl from './SpacingControl';
-import {
-	getBreakpointAttributeKey,
-	SPACING_BREAKPOINT_KEYS,
-} from '../config/breakpoints';
+const sides = {
+	all: [ 'top', 'right', 'bottom', 'left' ],
+	horizontal: [ 'left', 'right' ],
+	vertical: [ 'top', 'bottom' ],
+	top: [ 'top' ],
+	right: [ 'right' ],
+	bottom: [ 'bottom' ],
+	left: [ 'left' ],
+};
 
-const CONTROL_OPTIONS = [
-	{ name: 'all', label: 'All Sides', icon: sidesAll },
-	{ name: 'horizontal', label: 'Horizontal', icon: sidesHorizontal },
-	{ name: 'vertical', label: 'Vertical', icon: sidesVertical },
-	{ name: 'top', label: 'Top', icon: sidesTop },
-	{ name: 'right', label: 'Right', icon: sidesRight },
-	{ name: 'bottom', label: 'Bottom', icon: sidesBottom },
-	{ name: 'left', label: 'Left', icon: sidesLeft },
+const options = [
+	{ value: '', label: __( 'None', 'fancy-squares-core-enhancements' ) },
+	...frameworkSpacingScaleOptions
+		.filter( ( { slug } ) => slug !== '0' )
+		.map( ( { size, label } ) => ( {
+			value: 'calc(-1 * ' + size + ')',
+			label: '−' + label,
+		} ) ),
 ];
 
-/**
- * Configuration for different spacing types
- */
-const SPACING_TYPE_CONFIG = {
-	padding: {
-		title: 'Padding Settings',
-		subLabel: 'Padding',
-		className: 'padding-tabs',
-		attributePrefix: 'padding',
-		isSetValue: ( value ) =>
-			value !== '' && value !== undefined && value !== null,
-	},
-	margin: {
-		title: 'Margin Settings',
-		subLabel: 'Margin',
-		className: 'positive-margin-tabs',
-		attributePrefix: 'margin',
-		isSetValue: ( value ) =>
-			value !== '' && value !== undefined && value !== null,
-	},
-	negativeMargin: {
-		title: 'Negative Margin Settings',
-		subLabel: 'Negative Margin',
-		className: 'negative-margin-tabs',
-		attributePrefix: 'negativeMargin',
-		isSetValue: ( value ) =>
-			value !== '' &&
-			value !== undefined &&
-			value !== null &&
-			value !== '0' &&
-			value !== 0,
-	},
-};
-
-const capitalize = ( str ) => str.charAt( 0 ).toUpperCase() + str.slice( 1 );
-
-/**
- * Unified spacing controls component
- *
- * @param {Object}   props                 Component props
- * @param {string}   props.type            Type of spacing: 'padding', 'margin', or 'negativeMargin'
- * @param {Object}   props.attributes      Block attributes
- * @param {Function} props.setAttributes   Function to update block attributes
- * @param {Array}    props.allowedControls Array of allowed control names
- */
-const SpacingControls = ( {
-	type = 'padding',
+export default function SpacingControls( {
 	attributes,
 	setAttributes,
-	allowedControls = CONTROL_OPTIONS.map( ( o ) => o.name ),
-} ) => {
-	const config = SPACING_TYPE_CONFIG[ type ];
-	const { title, subLabel, className, attributePrefix, isSetValue } = config;
-
-	const tabs = CONTROL_OPTIONS.filter( ( option ) =>
-		allowedControls.includes( option.name )
-	);
-
-	const getKeys = ( name ) => {
-		const controlPrefix = `${ attributePrefix }${ capitalize( name ) }`;
-		return SPACING_BREAKPOINT_KEYS.map( ( breakpointKey ) =>
-			getBreakpointAttributeKey( controlPrefix, breakpointKey )
-		);
-	};
-
-	const isTabActive = ( option ) =>
-		getKeys( option.name ).some( ( key ) =>
-			isSetValue( attributes[ key ] )
-		);
-
-	const activeLabels = tabs
-		.filter( ( option ) => isTabActive( option ) )
-		.map( ( option ) => option.label );
-
-	const hasActive = activeLabels.length > 0;
-
-	const renderControl = ( option ) => {
-		if ( ! option ) {
-			return null;
+	state,
+	allowedControls,
+} ) {
+	const style = getStyleForState( attributes.style, state );
+	const margin = style?.spacing?.margin;
+	const change = ( edges, value ) => {
+		const next = { ...margin };
+		for ( const edge of edges ) {
+			if ( value ) {
+				next[ edge ] = value;
+			} else {
+				delete next[ edge ];
+			}
 		}
-
-		const controlPrefix = `${ attributePrefix }${ capitalize(
-			option.name
-		) }`;
-		const values = {};
-
-		for ( const breakpointKey of SPACING_BREAKPOINT_KEYS ) {
-			const attrKey = getBreakpointAttributeKey(
-				controlPrefix,
-				breakpointKey
-			);
-			values[ breakpointKey ] = attributes[ attrKey ];
-		}
-
-		return (
-			<SpacingControl
-				type={ type }
-				label={ option.label }
-				subLabel={ subLabel }
-				icon={ option.icon }
-				values={ values }
-				onChange={ ( breakpointKey, value ) => {
-					const attrKey = getBreakpointAttributeKey(
-						controlPrefix,
-						breakpointKey
-					);
-					setAttributes( { [ attrKey ]: value } );
-				} }
-			/>
-		);
+		setAttributes( {
+			style: setStyleForState( attributes.style, state, {
+				...style,
+				spacing: { ...style?.spacing, margin: next },
+			} ),
+		} );
 	};
-
 	return (
 		<PanelBody
-			title={
-				<span className="fs-panel-title">
-					{ title }
-					{ hasActive && (
-						<span
-							className="fs-panel-indicator"
-							aria-hidden="true"
-						/>
-					) }
-				</span>
-			}
+			title={ __(
+				'Negative margins',
+				'fancy-squares-core-enhancements'
+			) }
 			initialOpen={ false }
 		>
-			{ hasActive && (
-				<p className="fs-control-summary">
-					Active: { activeLabels.join( ', ' ) }
-				</p>
-			) }
-			<TabPanel
-				className={ className }
-				tabs={ tabs.map( ( option ) => ( {
-					name: option.name,
-					title: (
-						<span className="fs-tab-title" title={ option.label }>
-							<Icon icon={ option.icon } />
-							{ isTabActive( option ) && (
-								<span
-									className="fs-tab-badge"
-									aria-hidden="true"
-								/>
-							) }
-						</span>
-					),
-				} ) ) }
-			>
-				{ ( tab ) =>
-					renderControl( tabs.find( ( t ) => t.name === tab.name ) )
-				}
-			</TabPanel>
+			{ allowedControls.map( ( side ) => {
+				const edges = sides[ side ];
+				const selected = options.find( ( { value } ) =>
+					edges.every( ( edge ) => margin?.[ edge ] === value )
+				);
+				return (
+					<SelectControl
+						key={ side }
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={
+							side.charAt( 0 ).toUpperCase() + side.slice( 1 )
+						}
+						options={ options }
+						value={ selected ? selected.value : '' }
+						onChange={ ( value ) => change( edges, value ) }
+					/>
+				);
+			} ) }
 		</PanelBody>
 	);
-};
-
-export default SpacingControls;
+}

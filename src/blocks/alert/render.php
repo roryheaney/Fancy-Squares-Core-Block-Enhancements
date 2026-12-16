@@ -14,7 +14,7 @@ $alert_style = isset( $attributes['alertStyle'] )
 	? sanitize_html_class( $attributes['alertStyle'] )
 	: '';
 
-$classes = [ 'wp-block-fs-blocks-alert', 'alert' ];
+$classes = [ 'wp-block-fs-blocks-alert', 'fs-alert' ];
 if ( '' !== $alert_style ) {
 	$classes[] = $alert_style;
 }

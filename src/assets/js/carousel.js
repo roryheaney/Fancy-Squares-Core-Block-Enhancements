@@ -118,13 +118,13 @@ const initCarousel = () => {
 				'aria-label',
 				isPaused ? playLabel : pauseLabel
 			);
-			playSpan?.classList.toggle( 'd-none', ! isPaused );
-			pauseSpan?.classList.toggle( 'd-none', isPaused );
+			playSpan?.classList.toggle( 'fs-carousel-hidden', ! isPaused );
+			pauseSpan?.classList.toggle( 'fs-carousel-hidden', isPaused );
 		};
 		const revealControl = () => {
 			if ( config.autoplay && playPauseButton ) {
 				// Keep an explicit restart available, even if the editor hid it.
-				playPauseButton.classList.remove( 'd-none' );
+				playPauseButton.classList.remove( 'fs-carousel-hidden' );
 			}
 		};
 		const handleMotionChange = ( event ) => {

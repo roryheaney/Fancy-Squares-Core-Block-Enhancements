@@ -6,10 +6,10 @@
 		{
 			"key": "frontend.column-width",
 			"bundle": "frontend-styles",
-			"tokenPattern": "^wp-block-column--column(?:-[a-z0-9-]+)?$",
+			"tokenPattern": "^fs-column-width(?:-[a-z][a-z0-9]*)?-(?:[1-9]|1[0-2])$",
 			"emitterSources": [
-				"src/components/WidthControl.js",
-				"src/utils/helpers.js"
+				"src/components/WidthControls.js",
+				"src/inspector-controls/columns-layout-presets.js"
 			],
 			"styleSources": [
 				"src/styles/components/_columns.scss"
@@ -19,10 +19,9 @@
 		{
 			"key": "frontend.columns-layout",
 			"bundle": "frontend-styles",
-			"tokenPattern": "^(?:is-style-bootstrap|wp-block-columns--constrained)$",
+			"tokenPattern": "^fs-columns-constrained$",
 			"emitterSources": [
-				"src/components/WidthControls.js",
-				"src/extensions/core/block-enhancements.js",
+				"src/components/BlockEdit.js",
 				"src/utils/helpers.js"
 			],
 			"styleSources": [
@@ -33,10 +32,10 @@
 		{
 			"key": "frontend.cover-bleed",
 			"bundle": "frontend-styles",
-			"tokenPattern": "^cover-negative-margin-(?:left|right)$",
+			"tokenPattern": "^fs-cover-bleed-(?:left|right)$",
 			"emitterSources": [
 				"src/config/framework-option-sets.js",
-				"data/bootstrap-classes/bleed-cover-options.js"
+				"data/utility-classes/bleed-cover-options.js"
 			],
 			"styleSources": [
 				"src/assets/scss/_cover-block.scss"
@@ -46,68 +45,52 @@
 		{
 			"key": "frontend.alert-variant",
 			"bundle": "frontend-styles",
-			"tokenPattern": "^alert-[a-z0-9-]+$",
+			"tokenPattern": "^fs-alert-(?:primary|secondary|success|danger|warning|info|light|dark)$",
 			"emitterSources": [
 				"src/config/framework-option-sets.js",
-				"data/bootstrap-classes/classes.js"
+				"data/utility-classes/classes.js"
 			],
 			"styleSources": [
-				"src/styles/components/_framework-compat.scss"
+				"src/styles/components/_block-utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_frontend_style_token"
 		},
 		{
 			"key": "frontend.border-utility",
 			"bundle": "frontend-styles",
-			"tokenPattern": "^border-(?:0|[1-5]|(?:top|end|bottom|start)(?:-(?:0|[1-5]))?|(?:primary|secondary|success|danger|warning|info|light|dark|white))$",
+			"tokenPattern": "^fs-border-(?:0|[1-5]|(?:top|end|bottom|start)(?:-(?:0|[1-5]))?|(?:primary|secondary|success|danger|warning|info|light|dark|white))$",
 			"emitterSources": [
 				"src/config/framework-option-sets.js",
-				"data/bootstrap-classes/classes.js"
+				"data/utility-classes/classes.js"
 			],
 			"styleSources": [
-				"src/styles/components/_framework-compat.scss"
+				"src/styles/components/_block-utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_frontend_style_token"
 		},
 		{
 			"key": "frontend.rounded-utility",
 			"bundle": "frontend-styles",
-			"tokenPattern": "^rounded-(?:circle|pill|top|end|bottom|start|[0-5]|(?:top|end|bottom|start)-[0-5])$",
+			"tokenPattern": "^fs-border-radius-(?:circle|pill|top|end|bottom|start|[0-5]|(?:top|end|bottom|start)-[0-5])$",
 			"emitterSources": [
 				"src/config/framework-option-sets.js",
-				"data/bootstrap-classes/classes.js"
+				"data/utility-classes/classes.js"
 			],
 			"styleSources": [
-				"src/styles/components/_framework-compat.scss"
+				"src/styles/components/_block-utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_frontend_style_token"
 		},
 		{
 			"key": "utilities.spacing",
 			"bundle": "utilities",
-			"tokenPattern": "^[mp][trbsexy]?-(?:[a-z0-9]+-)?(?:n)?[a-z0-9][a-z0-9-]*$",
+			"tokenPattern": "^fs-(?:margin|padding)(?:-(?:top|right|bottom|left|horizontal|vertical))?(?:-[a-z][a-z0-9]*)?-[a-z0-9][a-z0-9-]*$",
 			"emitterSources": [
-				"src/components/SpacingControls.js",
-				"src/components/TokenFields.js",
-				"data/bootstrap-classes/generated-spacing-options.js"
+				"src/formats/span-format.js",
+				"data/utility-classes/generated-spacing-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
-				"src/entries/styles/utilities.scss"
-			],
-			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
-		},
-		{
-			"key": "utilities.spacing-auto",
-			"bundle": "utilities",
-			"tokenPattern": "^[mp][trbsexy]?-(?:[a-z0-9]+-)?auto$",
-			"emitterSources": [
-				"src/components/SpacingControls.js",
-				"src/components/TokenFields.js",
-				"data/bootstrap-classes/generated-spacing-options.js"
-			],
-			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -115,13 +98,13 @@
 		{
 			"key": "utilities.gap",
 			"bundle": "utilities",
-			"tokenPattern": "^(?:row-|column-)?gap(?:-[a-z0-9]+)?-[a-z0-9][a-z0-9-]*$",
+			"tokenPattern": "^fs-(?:row-|column-)?gap(?:-[a-z][a-z0-9]*)?-[a-z0-9][a-z0-9-]*$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/generated-spacing-options.js"
+				"data/utility-classes/generated-spacing-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -129,27 +112,13 @@
 		{
 			"key": "utilities.display",
 			"bundle": "utilities",
-			"tokenPattern": "^d(?:-[a-z0-9]+)?-[a-z-]+$",
+			"tokenPattern": "^fs-display(?:-[a-z][a-z0-9]*)?-(?:none|block|inline|inline-block|flex|inline-flex|grid|inline-grid|table|table-cell|table-row)$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/display-options.js"
+				"data/utility-classes/display-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
-				"src/entries/styles/utilities.scss"
-			],
-			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
-		},
-		{
-			"key": "utilities.justify-content",
-			"bundle": "utilities",
-			"tokenPattern": "^justify-content(?:-[a-z0-9]+)?-[a-z-]+$",
-			"emitterSources": [
-				"src/components/TokenFields.js",
-				"data/bootstrap-classes/justify-content-options.js"
-			],
-			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -157,14 +126,13 @@
 		{
 			"key": "utilities.align",
 			"bundle": "utilities",
-			"tokenPattern": "^align-(?:items|self)(?:-[a-z0-9]+)?-[a-z-]+$",
+			"tokenPattern": "^fs-align-self(?:-[a-z][a-z0-9]*)?-(?:start|end|center|baseline|stretch|auto)$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/align-items-options.js",
-				"data/bootstrap-classes/self-alignment-options.js"
+				"data/utility-classes/self-alignment-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -172,13 +140,13 @@
 		{
 			"key": "utilities.order",
 			"bundle": "utilities",
-			"tokenPattern": "^order(?:-[a-z0-9]+)?-(?:[0-9]+|first|last)$",
+			"tokenPattern": "^fs-order(?:-[a-z][a-z0-9]*)?-(?:[0-5]|first|last)$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/order-options.js"
+				"data/utility-classes/order-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -186,13 +154,13 @@
 		{
 			"key": "utilities.position",
 			"bundle": "utilities",
-			"tokenPattern": "^position-[a-z]+$",
+			"tokenPattern": "^fs-position(?:-[a-z][a-z0-9]*)?-(?:static|absolute|relative|sticky|fixed)$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/position-options.js"
+				"data/utility-classes/position-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -200,13 +168,13 @@
 		{
 			"key": "utilities.inset",
 			"bundle": "utilities",
-			"tokenPattern": "^(?:top|bottom|start|end)-(?:0|50|100)$",
+			"tokenPattern": "^fs-(?:top|bottom|start|end)(?:-[a-z][a-z0-9]*)?-(?:0|50|100)$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/position-options.js"
+				"data/utility-classes/position-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -214,13 +182,13 @@
 		{
 			"key": "utilities.translate",
 			"bundle": "utilities",
-			"tokenPattern": "^translate-middle(?:-x|-y)?$",
+			"tokenPattern": "^fs-translate-middle(?:-[a-z][a-z0-9]*)?(?:-x|-y)?$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/position-options.js"
+				"data/utility-classes/position-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -228,13 +196,13 @@
 		{
 			"key": "utilities.z-index",
 			"bundle": "utilities",
-			"tokenPattern": "^z-(?:n1|0|1|2|3)$",
+			"tokenPattern": "^fs-z-index(?:-[a-z][a-z0-9]*)?-(?:negative-1|[0-3])$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/zindex-options.js"
+				"data/utility-classes/zindex-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
@@ -242,13 +210,55 @@
 		{
 			"key": "utilities.blend-mode",
 			"bundle": "utilities",
-			"tokenPattern": "^mix-blend-[a-z-]+$",
+			"tokenPattern": "^fs-mix-blend-[a-z0-9-]+$",
 			"emitterSources": [
 				"src/components/TokenFields.js",
-				"data/bootstrap-classes/blend-mode-options.js"
+				"data/utility-classes/blend-mode-options.js"
 			],
 			"styleSources": [
-				"src/styles/utilities/_bootstrap-utilities.scss",
+				"src/styles/utilities/_utilities.scss",
+				"src/entries/styles/utilities.scss"
+			],
+			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
+		},
+		{
+			"key": "utilities.justify-content",
+			"bundle": "utilities",
+			"tokenPattern": "^fs-justify-content-[a-z][a-z0-9]*-(?:start|center|end|between)$",
+			"emitterSources": [
+				"src/components/TokenFields.js",
+				"data/utility-classes/alignment-options.js"
+			],
+			"styleSources": [
+				"src/styles/utilities/_utilities.scss",
+				"src/entries/styles/utilities.scss"
+			],
+			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
+		},
+		{
+			"key": "utilities.align-items",
+			"bundle": "utilities",
+			"tokenPattern": "^fs-align-items-[a-z][a-z0-9]*-(?:start|center|end|baseline|stretch)$",
+			"emitterSources": [
+				"src/components/TokenFields.js",
+				"data/utility-classes/alignment-options.js"
+			],
+			"styleSources": [
+				"src/styles/utilities/_utilities.scss",
+				"src/entries/styles/utilities.scss"
+			],
+			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"
+		},
+		{
+			"key": "utilities.custom",
+			"bundle": "utilities",
+			"tokenPattern": "^fs-custom-[a-z][a-z0-9-]*$",
+			"emitterSources": [
+				"src/components/TokenFields.js",
+				"data/utility-classes/generated-spacing-options.js"
+			],
+			"styleSources": [
+				"src/styles/utilities/_utilities.scss",
 				"src/entries/styles/utilities.scss"
 			],
 			"runtimeMatcherFunction": "fs_core_enhancements_is_utility_token"

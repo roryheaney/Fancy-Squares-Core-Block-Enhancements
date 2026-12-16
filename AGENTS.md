@@ -58,7 +58,7 @@
     - `build/**`
     - `src/config/generated/**`
     - `src/styles/generated/**`
-    - `data/bootstrap-classes/generated-spacing-options.js`
+    - `data/utility-classes/generated-spacing-options.js`
 - Regenerate via scripts (`npm run tokens:site`, `npm run build`).
 
 ## Runtime Invariants

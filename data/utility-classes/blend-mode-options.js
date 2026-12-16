@@ -1,0 +1,18 @@
+export const blendModeOptions = [
+	{ label: 'Normal', value: 'fs-mix-blend-normal' },
+	{ label: 'Multiply', value: 'fs-mix-blend-multiply' },
+	{ label: 'Screen', value: 'fs-mix-blend-screen' },
+	{ label: 'Overlay', value: 'fs-mix-blend-overlay' },
+	{ label: 'Darken', value: 'fs-mix-blend-darken' },
+	{ label: 'Lighten', value: 'fs-mix-blend-lighten' },
+	{ label: 'Color Dodge', value: 'fs-mix-blend-color-dodge' },
+	{ label: 'Color Burn', value: 'fs-mix-blend-color-burn' },
+	{ label: 'Hard Light', value: 'fs-mix-blend-hard-light' },
+	{ label: 'Soft Light', value: 'fs-mix-blend-soft-light' },
+	{ label: 'Difference', value: 'fs-mix-blend-difference' },
+	{ label: 'Exclusion', value: 'fs-mix-blend-exclusion' },
+	{ label: 'Hue', value: 'fs-mix-blend-hue' },
+	{ label: 'Saturation', value: 'fs-mix-blend-saturation' },
+	{ label: 'Color', value: 'fs-mix-blend-color' },
+	{ label: 'Luminosity', value: 'fs-mix-blend-luminosity' },
+];

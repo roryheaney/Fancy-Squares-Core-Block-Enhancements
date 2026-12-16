@@ -2,7 +2,7 @@
  * File: index.js
  *
  * Extends core blocks with custom attributes and InspectorControls using 10up's registerBlockExtension.
- * Adds FormTokenField and dropdowns to apply Bootstrap classes to multiple blocks.
+ * Adds FormTokenField and dropdowns to apply utility classes to multiple blocks.
  * Adds custom width controls to core/column for breakpoint-specific layouts.
  */
 

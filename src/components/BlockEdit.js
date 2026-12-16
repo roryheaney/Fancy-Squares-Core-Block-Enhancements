@@ -1,5 +1,9 @@
 // components/BlockEdit.js
-import { InspectorControls } from '@wordpress/block-editor';
+import { useSelect } from '@wordpress/data';
+import {
+	InspectorControls,
+	store as blockEditorStore,
+} from '@wordpress/block-editor';
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 
@@ -9,29 +13,34 @@ import SpacingControls from './SpacingControls';
 import { BLOCK_CONFIG } from '../config/blockConfig';
 
 const BlockEdit = ( props ) => {
-	const { attributes, setAttributes, name } = props;
+	const { attributes, setAttributes, name, clientId } = props;
+	const [ showValues, setShowValues ] = useState( false );
+
+	const state = useSelect(
+		( select ) =>
+			select( blockEditorStore ).getSelectedBlockStyleState( clientId ),
+		[ clientId ]
+	);
+	const isBase = state.viewport === 'default';
+	if ( state.pseudo !== 'default' ) {
+		return null;
+	}
 	const config = BLOCK_CONFIG[ name ] || {};
 	const dropdownConfig = config.dropdown || {};
 	const hasClassOptions =
 		Array.isArray( config.classOptions ) && config.classOptions.length > 0;
-	const showPaddingControls = Array.isArray( config.allowedPaddingControls );
-	const showPositiveMarginControls = Array.isArray(
-		config.allowedPositiveMarginControls
-	);
 	const showNegativeMarginControls = Array.isArray(
 		config.allowedNegativeMarginControls
 	);
 	const uniqueDropdownValue = attributes[ dropdownConfig.attributeKey ];
-	const [ showValues, setShowValues ] = useState( false );
-
 	return (
-		<InspectorControls>
+		<InspectorControls group={ isBase ? 'default' : 'style-state' }>
 			{ hasClassOptions && (
 				<PanelBody
 					title={
 						<span className="fs-panel-title">
-							Visibility / Position Classes
-							{ config.classOptions?.some( ( classType ) => {
+							Utility classes
+							{ config.classOptions.some( ( classType ) => {
 								const classKey = `${ classType }Classes`;
 								return (
 									Array.isArray( attributes[ classKey ] ) &&
@@ -56,6 +65,7 @@ const BlockEdit = ( props ) => {
 						style={ { marginBottom: '20px' } }
 					/>
 					<TokenFields
+						viewport={ state.viewport }
 						config={ config }
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -63,19 +73,17 @@ const BlockEdit = ( props ) => {
 					/>
 				</PanelBody>
 			) }
-			{ dropdownConfig.attributeKey && (
+			{ isBase && dropdownConfig.attributeKey && (
 				<PanelBody
 					title={
 						<span className="fs-panel-title">
 							Block Specific Classes
-							{ uniqueDropdownValue &&
-								uniqueDropdownValue !== 'none' &&
-								uniqueDropdownValue !== '' && (
-									<span
-										className="fs-panel-indicator"
-										aria-hidden="true"
-									/>
-								) }
+							{ uniqueDropdownValue && (
+								<span
+									className="fs-panel-indicator"
+									aria-hidden="true"
+								/>
+							) }
 						</span>
 					}
 					initialOpen={ false }
@@ -83,9 +91,9 @@ const BlockEdit = ( props ) => {
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
-						label={ dropdownConfig.label || 'Unique Option' }
+						label={ dropdownConfig.label }
 						value={ uniqueDropdownValue }
-						options={ dropdownConfig.options || [] }
+						options={ dropdownConfig.options }
 						onChange={ ( newVal ) =>
 							setAttributes( {
 								[ dropdownConfig.attributeKey ]: newVal,
@@ -94,7 +102,7 @@ const BlockEdit = ( props ) => {
 					/>
 				</PanelBody>
 			) }
-			{ config.hasConstrainToggle && (
+			{ isBase && config.hasConstrainToggle && (
 				<PanelBody
 					title={
 						<span className="fs-panel-title">
@@ -122,30 +130,16 @@ const BlockEdit = ( props ) => {
 					/>
 				</PanelBody>
 			) }
-			<WidthControls
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				config={ config }
-			/>
-			{ showPaddingControls && (
-				<SpacingControls
-					type="padding"
+			{ config.hasWidthControls && (
+				<WidthControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }
-					allowedControls={ config.allowedPaddingControls }
-				/>
-			) }
-			{ showPositiveMarginControls && (
-				<SpacingControls
-					type="margin"
-					attributes={ attributes }
-					setAttributes={ setAttributes }
-					allowedControls={ config.allowedPositiveMarginControls }
+					viewport={ state.viewport }
 				/>
 			) }
 			{ showNegativeMarginControls && (
 				<SpacingControls
-					type="negativeMargin"
+					state={ state }
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					allowedControls={ config.allowedNegativeMarginControls }

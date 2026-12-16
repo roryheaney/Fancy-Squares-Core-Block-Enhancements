@@ -33,6 +33,19 @@ const customEntries = {
 	),
 };
 
+for ( const name of [
+	'columns-mobile',
+	'columns-tablet',
+	'utilities-mobile',
+	'utilities-tablet',
+] ) {
+	customEntries[ name ] = path.resolve(
+		process.cwd(),
+		'src/entries/styles',
+		name + '.scss'
+	);
+}
+
 if ( Array.isArray( defaultConfig ) ) {
 	module.exports = defaultConfig.map( ( config, index ) => {
 		if ( index !== 0 ) {

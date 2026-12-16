@@ -1,9 +1,9 @@
 === Fancy Squares - Core Block Enhancements ===
 Contributors: roryheaney
 Tags: gutenberg, blocks, interactivity, editor
-Requires at least: 6.9
+Requires at least: 7.2
 Tested up to: 7.2
-Requires PHP: 7.2.24
+Requires PHP: 7.4
 Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html

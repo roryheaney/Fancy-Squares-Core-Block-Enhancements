@@ -141,7 +141,7 @@ export default function SpanFormatModal( {
 			className="fs-span-modal"
 		>
 			<h3>
-				{ __( 'Bootstrap Classes', 'fancy-squares-core-enhancements' ) }
+				{ __( 'Utility classes', 'fancy-squares-core-enhancements' ) }
 			</h3>
 			<ToggleControl
 				__nextHasNoMarginBottom

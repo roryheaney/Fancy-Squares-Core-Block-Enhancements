@@ -8,8 +8,8 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 
 ## Requirements
 
--   WordPress 6.9+ (tested through 7.2)
--   PHP 7.2.24+ for WordPress 6.9 or PHP 7.4+ for WordPress 7.0–7.2
+-   WordPress 7.2+
+-   PHP 7.4+
 -   Node 20.x and npm 10+ for local builds
 
 ## Quick Start
@@ -51,78 +51,22 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 -   Utilities CSS mode now defaults to `Editor + front end` (`both`).
 -   `npm run regression:gate` enforces first-paint parity and interaction performance guard invariants for interactive blocks.
 
-## Responsive Utility Coverage (Theme Breakpoints)
+## Responsive styling and theme controls
 
-Responsive utility classes (e.g. `d-lg-none`, `align-items-md-center`, `pt-lg-4`)
-are only offered in the editor and only compiled into CSS for the breakpoints
-your theme defines in `settings.custom.framework.breakpoints`. The plugin
-derives breakpoint keys from generated tokens (`npm run tokens:site`) and
-validates option entries at load and during `npm run build`
-(`audit:class-coverage`).
+This build targets new installations on WordPress 7.2 or later. Existing posts using the previous utility names or width attributes need conversion before upgrading. The plugin does not rewrite saved posts.
 
-Copy the root `.env.example` to `.env` and set `FS_THEME_JSON_PATH` to the active
-theme's `theme.json` for theme-specific builds. The token generator loads this
-optional local file on Node 20.12+; exported shell/CI variables take precedence.
-The real `.env` is ignored by Git. The generator does not discover WordPress's
-active theme automatically; without a configured source or plugin-local
-`theme.json`, it uses the bundled defaults. See [Build and Tokens](docs/plugin/build-and-tokens.md).
+Use WordPress Dimensions and Layout for normal spacing and alignment. The editor's responsive mode selects the default, Tablet or Mobile styles. Each smaller viewport inherits the default independently. The theme can add minimum-width rules, control groups and utilities where needed.
 
-**Verified behavior:** every class the editor offers has compiled CSS for the
-active theme; classes outside the theme's breakpoints are not offered. Saved
-content that already uses unavailable classes (e.g. `d-xl-none`) is preserved —
-the class stays in the markup and re-renders untouched, but has no CSS until
-the breakpoint is enabled.
+Start with [examples/theme.json](examples/theme.json). It is a working example, excluded from the release ZIP. Merge the relevant keys into your theme and build against that file. See [Theme configuration](docs/plugin/theme-configuration.md) for every supported group, class naming and precedence.
 
-### Preventing configuration errors
+For a local build using the example in PowerShell, run the following commands from the plugin directory.
 
--   After changing `theme.json` framework breakpoints or spacing, always run
-    `npm run tokens:site && npm run build`. Stale generated artifacts are the
-    most common cause of "missing classes".
--   Do not hardcode extra options into `data/bootstrap-classes/*.js` or controls;
-    add breakpoints in `theme.json` instead and regenerate.
--   Keep `build/` present and current. Custom blocks register only from compiled
-    metadata; missing build metadata skips the affected registrations. Source
-    files are build inputs, not a deployment fallback. Deploy compiled release ZIPs.
--   If `npm run build` fails with `invalid-generated-tokens`, the theme's
-    breakpoints are malformed or tokens were not regenerated — use an object of
-    `key: "CSS length"` (e.g. `"xl": "1280px"`) — then rebuild.
+```powershell
+$env:FS_THEME_JSON_PATH = (Resolve-Path 'examples/theme.json').Path
+npm run build
+```
 
-### Enabling xl / xxl (or custom) breakpoints
-
-1. Edit your theme's `theme.json`:
-
-    ```json
-    "custom": {
-      "framework": {
-        "breakpoints": {
-          "xs": "0", "sm": "640px", "md": "768px", "lg": "1024px",
-          "xl": "1280px", "xxl": "1536px"
-        },
-        "containerMaxWidths": {
-          "sm": "42rem", "md": "56rem", "lg": "80rem",
-          "xl": "72rem", "xxl": "84rem"
-        }
-      }
-    }
-    ```
-
-2. Run `npm run tokens:site && npm run build`.
-3. Confirm `audit:class-coverage` prints `[coverage] OK` and the skipped-token
-   count drops to 0.
-4. Reload the editor; xl/xxl options now appear and emit CSS.
-
-### Troubleshooting
-
--   **xl/xxl options missing but wanted** → the theme does not define those
-    breakpoints; follow "Enabling xl / xxl" above.
--   **Class in editor, no effect on frontend** → confirm the selector exists in
-    `build/utilities.css`; if missing, regenerate tokens and rebuild.
--   **Legacy `xl`/`xxl` class in existing markup** → it is preserved but has no
-    CSS. Either enable the breakpoint (above) or re-select an available class.
--   **Audit fails with `missing-css-emitter`** → a data file offers a token the
-    theme can't cover; regenerate tokens and verify the token's breakpoint
-    position (prefix-style tokens place it after the prefix, property-style
-    tokens place it before the final value segment).
+For production, point `FS_THEME_JSON_PATH` at the theme's real `theme.json` before running `npm run plugin-zip`. The build reads this file for plugin utilities. WordPress reads the active theme at runtime for native settings and viewport limits.
 
 ## Documentation Map
 
@@ -131,13 +75,13 @@ the breakpoint is enabled.
 -   Block extension architecture and implementation workflows: [docs/plugin/developer-guide.md](docs/plugin/developer-guide.md)
 -   Build scripts and token source pipeline: [docs/plugin/build-and-tokens.md](docs/plugin/build-and-tokens.md)
 -   Class-family registry and baseline fixtures: [docs/plugin/class-families.md](docs/plugin/class-families.md)
--   Responsive utility coverage and breakpoint configuration: [Responsive Utility Coverage](#responsive-utility-coverage-theme-breakpoints)
+-   Responsive utility coverage and breakpoint configuration: [Theme configuration](docs/plugin/theme-configuration.md)
 -   Maintenance and regression policy: [docs/plugin/maintenance-regression-policy.md](docs/plugin/maintenance-regression-policy.md)
 -   Release notes: [docs/plugin/release-notes.md](docs/plugin/release-notes.md)
 
 ## Supported Blocks (Grouped)
 
--   Core extension blocks: `core/paragraph`, `core/columns`, `core/column`, `core/cover`, `core/group`, `core/image`
+-   Core extension blocks: `core/paragraph`, `core/columns`, `core/column`, `core/cover`, `core/image`. The example theme also enables utility controls on `core/group`.
 -   Core filter-enhanced blocks: `core/video`, `core/button`, `core/image`
 -   Custom FS blocks: `fs-blocks/*` family (for example accordion, tabs, content showcase, carousel, modal, alert, content wrapper)
 
@@ -168,35 +112,9 @@ registerBlockExtension( 'core/paragraph', {
 } );
 ```
 
-### `theme.json` Token Source Pattern
+### Theme settings
 
-Token generation reads spacing/framework values from `theme.json` and then `npm run tokens` builds plugin artifacts:
-
-```json
-{
-	"version": 3,
-	"settings": {
-		"spacing": {
-			"spacingSizes": [
-				{ "slug": "0", "size": "0" },
-				{ "slug": "40", "size": "1rem" }
-			]
-		},
-		"custom": {
-			"framework": {
-				"breakpoints": { "sm": "576px", "md": "768px", "lg": "992px" },
-				"containerMaxWidths": {
-					"sm": "540px",
-					"md": "720px",
-					"lg": "960px"
-				}
-			}
-		}
-	}
-}
-```
-
-For full token-source precedence and consumed fields, use [docs/plugin/build-and-tokens.md](docs/plugin/build-and-tokens.md).
+See the [complete theme example](examples/theme.json) and the [build guide](docs/plugin/theme-configuration.md). Configure extra controls in the theme rather than editing generated JavaScript or SCSS.
 
 ## Release Notes
 

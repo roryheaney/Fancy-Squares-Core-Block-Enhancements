@@ -1,3 +1,4 @@
+import BlockEdit from '../../components/BlockEdit';
 import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
 import { useMemo, useState } from '@wordpress/element';
@@ -65,7 +66,7 @@ export default function Edit( props ) {
 	} );
 
 	const blockProps = useBlockProps( {
-		className: 'modal-editor-wrapper',
+		className: [ 'modal-editor-wrapper', generatedClassName ].join( ' ' ),
 	} );
 
 	const innerBlocksProps = useInnerBlocksProps(
@@ -97,6 +98,7 @@ export default function Edit( props ) {
 
 	return (
 		<>
+			<BlockEdit { ...props } />
 			<ModalInspectorControls
 				modalId={ modalId }
 				copySuccess={ copySuccess }

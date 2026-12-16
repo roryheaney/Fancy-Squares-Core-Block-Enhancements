@@ -14,7 +14,7 @@ WordPress plugin that extends core blocks with token-driven classes and responsi
 src/
   blocks/          # 15 custom blocks (accordion, tabs, carousel, modal, alert, ...)
   components/      # BlockEdit, TokenFields, SpacingControls, WidthControls
-  config/          # blockConfig, breakpoints, constants, framework-option-sets, option-coverage.mjs
+  config/          # blockConfig, class-options-map, framework-option-sets, viewport-options.mjs
     generated/     # GENERATED — never hand-edit
   entries/         # editor/index.js, frontend/index.js, styles/*.scss
   extensions/      # core/ block-enhancements.js, register-extensions.js
@@ -27,7 +27,7 @@ inc/
   render-filters/  # auto-loaded per-block PHP render filters
   assets.php, blocks.php, assets-token-detection.php, render-helpers.php, admin.php
 scripts/           # generate-style-tokens.mjs, check-regression-quality.mjs, audit-class-coverage.mjs
-data/              # token sources, bootstrap-classes/, class-families.json
+data/              # token sources, utility-classes/, class-families.json
 build/             # GENERATED — gitignored
 ```
 
@@ -39,7 +39,7 @@ build/             # GENERATED — gitignored
 - `mem:asset-enqueue-system` — registration vs conditional enqueue split, handle registry, maybe_enqueue_frontend_runtime decision tree, utilities setting, token detection.
 
 ## Serena scope note
-Languages `typescript` + `php` + `scss` (typescript first = default/fallback). `read_only: true`. Generated paths excluded: `src/config/generated/**`, `src/styles/generated/**`, `data/bootstrap-classes/generated-spacing-options.js`.
+Languages `typescript` + `php` + `scss` (typescript first = default/fallback). `read_only: true`. Generated paths excluded: `src/config/generated/**`, `src/styles/generated/**`, `data/utility-classes/generated-spacing-options.js`.
 
 **Intelephense (php) caveat**: no WordPress stubs bundled; WP core functions may be reported "undefined". Own-code symbol resolution still works. If php floods errors with no usable symbols, fallback = remove `php` from `.serena/project.yml` `languages:` and re-run `serena project index`.
 
@@ -47,7 +47,7 @@ Languages `typescript` + `php` + `scss` (typescript first = default/fallback). `
 `--theme-json-path` → `FS_THEME_JSON_PATH` → local plugin `theme.json` → `data/style-tokens.default.json` fallback. UI options must stay aligned with generated token artifacts; never hardcode extra options. Regenerate via `npm run tokens:site` / `npm run build`. See `mem:class-token-pipeline` for the full generation chain.
 
 ## Generated file guardrails (never hand-edit)
-`build/**`, `src/config/generated/**`, `src/styles/generated/**`, `data/bootstrap-classes/generated-spacing-options.js`.
+`build/**`, `src/config/generated/**`, `src/styles/generated/**`, `data/utility-classes/generated-spacing-options.js`.
 
 ## Validation / closeout (mandatory)
 - `npm run lint:all` and `npm run build` during work.

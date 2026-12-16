@@ -1,3 +1,4 @@
+import BlockEdit from '../../components/BlockEdit';
 import {
 	useBlockProps,
 	useInnerBlocksProps,
@@ -124,6 +125,7 @@ export default function Edit( props ) {
 
 	return (
 		<>
+			<BlockEdit { ...props } />
 			<InspectorControls>
 				<PanelBody
 					title={ __(

@@ -1,0 +1,202 @@
+{
+	"$schema": "https://schemas.wp.org/wp/7.2/theme.json",
+	"version": 3,
+	"settings": {
+		"layout": {
+			"contentSize": "46rem",
+			"wideSize": "80rem"
+		},
+		"viewport": {
+			"mobile": "520px",
+			"tablet": "860px"
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true,
+			"defaultSpacingSizes": false,
+			"spacingSizes": [
+				{
+					"name": "None",
+					"slug": "0",
+					"size": "0"
+				},
+				{
+					"name": "Small",
+					"slug": "10",
+					"size": "0.25rem"
+				},
+				{
+					"name": "Medium",
+					"slug": "20",
+					"size": "0.5rem"
+				},
+				{
+					"name": "Standard",
+					"slug": "30",
+					"size": "1rem"
+				},
+				{
+					"name": "Large",
+					"slug": "40",
+					"size": "2rem"
+				},
+				{
+					"name": "Section",
+					"slug": "section",
+					"size": "clamp(2rem, 5vw, 5rem)"
+				}
+			]
+		},
+		"color": {
+			"palette": [
+				{
+					"name": "Ink",
+					"slug": "ink",
+					"color": "#141c27"
+				},
+				{
+					"name": "Paper",
+					"slug": "paper",
+					"color": "#f9f7f1"
+				},
+				{
+					"name": "Ocean",
+					"slug": "primary",
+					"color": "#164e82"
+				},
+				{
+					"name": "Pine",
+					"slug": "secondary",
+					"color": "#206658"
+				},
+				{
+					"name": "Gold",
+					"slug": "gold",
+					"color": "#f6c453"
+				}
+			]
+		},
+		"border": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"radiusSizes": [
+				{
+					"name": "Small",
+					"slug": "small",
+					"size": "0.25rem"
+				},
+				{
+					"name": "Card",
+					"slug": "card",
+					"size": "0.75rem"
+				},
+				{
+					"name": "Pill",
+					"slug": "pill",
+					"size": "999px"
+				}
+			]
+		},
+		"blocks": {
+			"core/column": {
+				"spacing": {
+					"customSpacingSize": false
+				}
+			},
+			"core/paragraph": {
+				"color": {
+					"custom": false
+				}
+			}
+		},
+		"custom": {
+			"framework": {
+				"breakpoints": {
+					"xs": "0",
+					"sm": "640px",
+					"md": "900px",
+					"wide": "1200px"
+				},
+				"containerMaxWidths": {
+					"sm": "38rem",
+					"md": "52rem",
+					"wide": "72rem"
+				},
+				"containerPaddingX": "1.25rem",
+				"blockControls": {
+					"columns": "display gap alignItems justifyContent",
+					"column": "display padding alignSelf order custom",
+					"group": "display alignItems justifyContent gap custom",
+					"paragraph": "display margin custom",
+					"image": "display padding alignSelf",
+					"cover": "display position zindex blendMode",
+					"accordion-interactive": "margin",
+					"advanced-dropdown": "margin",
+					"alert": "padding margin",
+					"carousel": "margin",
+					"content-showcase": "margin",
+					"content-wrapper": "padding margin gap alignItems justifyContent custom",
+					"index-block": "padding margin",
+					"showcase-gallery": "alignSelf",
+					"tabs-interactive": "margin"
+				},
+				"utilities": {
+					"card-inset": {
+						"label": "Card inset",
+						"property": "padding",
+						"value": "var(--wp--preset--spacing--30)"
+					},
+					"balance-text": {
+						"label": "Balance text",
+						"property": "text-wrap",
+						"value": "balance"
+					},
+					"section-inset": {
+						"label": "Section inset",
+						"property": "padding-block",
+						"value": "var(--wp--preset--spacing--section)"
+					},
+					"reserve-space": {
+						"label": "Hide and keep space",
+						"property": "visibility",
+						"value": "hidden"
+					},
+					"center-grid": {
+						"label": "Center grid items",
+						"property": "place-items",
+						"value": "center"
+					}
+				},
+				"optionSets": {
+					"bleedCoverOptions": {
+						"fs-cover-bleed-left": "Extend left",
+						"fs-cover-bleed-right": "Extend right"
+					},
+					"alertOptions": {
+						"fs-alert-info": "Notice",
+						"fs-alert-success": "Success",
+						"fs-alert-warning": "Warning"
+					},
+					"borderOptions": {
+						"fs-border-0": "No border",
+						"fs-border-2": "Two pixels",
+						"fs-border-primary": "Primary"
+					},
+					"borderRadiusOptions": {
+						"fs-border-radius-0": "Square",
+						"fs-border-radius-3": "Rounded",
+						"fs-border-radius-circle": "Circle"
+					}
+				}
+			}
+		}
+	},
+	"styles": {
+		"spacing": {
+			"blockGap": "var:preset|spacing|30"
+		}
+	}
+}

@@ -23,7 +23,7 @@ const EXCLUDED_PATH_PREFIXES = [
 	'src/styles/generated/',
 ];
 const EXCLUDED_FILES = new Set( [
-	'data/bootstrap-classes/generated-spacing-options.js',
+	'data/utility-classes/generated-spacing-options.js',
 ] );
 
 const addFailure = ( message ) => failures.push( message );

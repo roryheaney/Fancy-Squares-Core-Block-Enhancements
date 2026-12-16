@@ -1,7 +1,7 @@
 {
 	"version": 1,
-	"description": "Baseline fixture expectations from current inc/assets.php matcher behavior.",
-	"sourceFile": "inc/assets.php",
+	"description": "Expected frontend stylesheet selection for block and utility classes.",
+	"sourceFile": "inc/assets-token-detection.php",
 	"sourceFunctions": [
 		"fs_core_enhancements_is_frontend_style_token",
 		"fs_core_enhancements_is_utility_token"
@@ -9,88 +9,96 @@
 	"defaultUtilitiesMode": "both",
 	"fixtures": [
 		{
-			"token": "wp-block-column--column-6",
+			"token": "fs-column-width-6",
 			"expectedBundle": "frontend-styles"
 		},
 		{
-			"token": "wp-block-column--column-md-4",
+			"token": "fs-column-width-tablet-4",
 			"expectedBundle": "frontend-styles"
 		},
 		{
-			"token": "is-style-bootstrap",
+			"token": "fs-columns-constrained",
 			"expectedBundle": "frontend-styles"
 		},
 		{
-			"token": "wp-block-columns--constrained",
+			"token": "fs-cover-bleed-left",
 			"expectedBundle": "frontend-styles"
 		},
 		{
-			"token": "cover-negative-margin-left",
+			"token": "fs-alert-primary",
 			"expectedBundle": "frontend-styles"
 		},
 		{
-			"token": "alert-primary",
+			"token": "fs-border-top-3",
 			"expectedBundle": "frontend-styles"
 		},
 		{
-			"token": "border-top-3",
+			"token": "fs-border-radius-end-4",
 			"expectedBundle": "frontend-styles"
 		},
 		{
-			"token": "rounded-end-4",
-			"expectedBundle": "frontend-styles"
-		},
-		{
-			"token": "pt-3",
+			"token": "fs-padding-top-30",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "mt-md-2",
+			"token": "fs-margin-tablet-20",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "mx-auto",
+			"token": "fs-margin-horizontal-auto",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "gap-lg-40",
+			"token": "fs-gap-mobile-40",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "d-md-flex",
+			"token": "fs-display-tablet-flex",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "justify-content-between",
+			"token": "fs-align-self-mobile-end",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "align-self-lg-end",
+			"token": "fs-order-tablet-first",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "order-md-first",
+			"token": "fs-position-sticky",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "position-sticky",
+			"token": "fs-top-50",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "top-50",
+			"token": "fs-translate-middle-y",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "translate-middle-y",
+			"token": "fs-z-index-negative-1",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "z-n1",
+			"token": "fs-mix-blend-overlay",
 			"expectedBundle": "utilities"
 		},
 		{
-			"token": "mix-blend-overlay",
+			"token": "fs-justify-content-tablet-between",
 			"expectedBundle": "utilities"
+		},
+		{
+			"token": "fs-align-items-wide-center",
+			"expectedBundle": "utilities"
+		},
+		{
+			"token": "fs-custom-mobile-card-inset",
+			"expectedBundle": "utilities"
+		},
+		{
+			"token": "fs-justify-content-center",
+			"expectedBundle": null
 		},
 		{
 			"token": "not-a-supported-token",

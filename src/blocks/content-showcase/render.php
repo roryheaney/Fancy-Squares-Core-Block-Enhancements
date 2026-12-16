@@ -22,7 +22,7 @@ $source_event_name = isset( $attributes['sourceEventName'] )
 	? sanitize_text_field( $attributes['sourceEventName'] )
 	: 'shown.fs.accordion';
 
-$classes = [ 'fs-content-showcase', 'd-block' ];
+$classes = [ 'fs-content-showcase' ];
 if ( $layout_type ) {
 	$classes[] = 'fs-content-showcase--layout-' . $layout_type;
 }

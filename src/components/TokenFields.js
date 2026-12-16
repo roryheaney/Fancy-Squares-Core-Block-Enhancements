@@ -9,7 +9,8 @@ import {
 import { loadClassOptionsMap } from '../config/class-options-map';
 
 const TokenFields = ( {
-	config = {},
+	config,
+	viewport,
 	attributes,
 	setAttributes,
 	showValues,
@@ -38,8 +39,17 @@ const TokenFields = ( {
 		<>
 			{ ( config.classOptions || [] ).map( ( classType ) => {
 				const classKey = `${ classType }Classes`;
-				const classValue = attributes[ classKey ] || [];
-				const { options = [] } = classOptionsMap[ classType ] || {};
+				const options = classOptionsMap[ classType ][ viewport ];
+				if ( ! options.length ) {
+					return null;
+				}
+				const isCurrent = ( token ) =>
+					options.some( ( item ) => item.value === token );
+				const suggestions = getSuggestions( options, showValues );
+				const classValue = attributes[ classKey ].filter( isCurrent );
+				const title = classType
+					.replace( /([A-Z])/g, ' $1' )
+					.replace( /^./, ( c ) => c.toUpperCase() );
 
 				const onChange = ( newTokens ) => {
 					const newValues = getValuesFromDisplay(
@@ -47,37 +57,36 @@ const TokenFields = ( {
 						options,
 						showValues
 					);
-					setAttributes( { [ classKey ]: newValues } );
+					setAttributes( {
+						[ classKey ]: [
+							...attributes[ classKey ].filter(
+								( token ) => ! isCurrent( token )
+							),
+							...newValues.filter( isCurrent ),
+						],
+					} );
 				};
 
 				return (
 					<div key={ classType } style={ { marginBottom: '20px' } }>
 						<FormTokenField
+							key={ viewport }
+							__experimentalValidateInput={ ( input ) =>
+								suggestions.includes( input )
+							}
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
-							label={ `${
-								classType.charAt( 0 ).toUpperCase() +
-								classType.slice( 1 )
-							} Classes` }
+							label={ `${ title } Classes` }
 							value={ getDisplayValues(
 								classValue,
 								options,
 								showValues
 							) }
-							suggestions={ getSuggestions(
-								options,
-								showValues
-							) }
+							suggestions={ suggestions }
 							onChange={ onChange }
 						/>
 						<details style={ { marginTop: '5px' } }>
-							<summary>
-								{ `Available ${ classType
-									.replace( /([A-Z])/g, ' $1' )
-									.replace( /^./, ( str ) =>
-										str.toUpperCase()
-									) } Classes` }
-							</summary>
+							<summary>{ `Available ${ title } Classes` }</summary>
 							<ul
 								style={ {
 									fontSize: '12px',

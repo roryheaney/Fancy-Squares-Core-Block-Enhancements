@@ -5,8 +5,12 @@
 	"title": "FS Alert",
 	"category": "widgets",
 	"icon": "warning",
-	"description": "Bootstrap-style alert with selectable variant and spacing controls.",
+	"description": "Alert with selectable variant and spacing controls.",
 	"supports": {
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
 		"html": false,
 		"anchor": true
 	},

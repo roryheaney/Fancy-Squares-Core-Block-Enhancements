@@ -153,12 +153,12 @@ $pause_label = __('Carousel is playing, click to pause', 'fancy-squares-core-enh
 		<?php // Keep Play available for reduced motion even when initially hidden. ?>
 		<button
 			type="button"
-			class="swiper__button-control<?php echo $attributes['showPlayPauseButton'] ? '' : ' d-none'; ?>"
+			class="swiper__button-control<?php echo $attributes['showPlayPauseButton'] ? '' : ' fs-carousel-hidden'; ?>"
 			aria-label="<?php echo esc_attr($pause_label); ?>"
 			data-label-play="<?php echo esc_attr($play_label); ?>"
 			data-label-pause="<?php echo esc_attr($pause_label); ?>">
 
-			<svg class="swiper__button-control-state d-none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+			<svg class="swiper__button-control-state fs-carousel-hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
 				width="24" height="24" viewBox="0 0 24 24"
 				fill="currentColor" role="img" aria-label="Play">
 				<path d="M6 3 L21 12 L6 21 Z" />

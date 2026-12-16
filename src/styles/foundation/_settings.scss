@@ -4,6 +4,8 @@
 
 @use "../generated/framework-tokens" as tokens;
 
+$extra-breakpoints: tokens.$framework-extra-breakpoints;
+$custom-utilities: tokens.$framework-utilities;
 $grid-breakpoints: tokens.$framework-grid-breakpoints !default;
 $container-max-widths: tokens.$framework-container-max-widths !default;
 $framework-spacing-scale: tokens.$framework-spacing-scale !default;

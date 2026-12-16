@@ -4,21 +4,20 @@
 
 ### Added
 
-- Responsive utility coverage: editor option lists are filtered against the theme's generated breakpoints, so only classes with compiled CSS are offered.
-- Breakpoint-aware `audit:class-coverage`: tokens outside the theme's breakpoints are skipped with a summary line instead of failing the gate; unavailable tokens remaining on saved content are documented as preserved no-ops.
-- New `src/config/option-coverage.mjs` shared rule module (suffix detection + option filtering) used by both editor loaders and the audit.
+- [Theme configuration](theme-configuration.md) and a [complete example](../../examples/theme.json) for custom utilities, additional breakpoints and block-specific controls.
+- WordPress 7.2 responsive styles for native spacing and plugin controls. Column presets and optional utilities use the active theme's mobile and tablet limits.
 
 ### Fixed
 
-- `npm run build` no longer fails with 66 `missing-css-emitter` errors when the theme defines fewer breakpoints than the built-in Bootstrap-style supersets.
+- Explicit column widths take precedence over automatic stacking. Padding stays inside the selected width.
 - The regression gate no longer audits stale or missing compiled CSS before its own build. Class coverage remains enforced after compilation and through the standalone command.
 
 ### Changed
 
 - New-build-only cleanup: removed retired Content Wrapper ordering/self-alignment attributes and the unused implicit full-spacing schema fallback.
 - Core enhancement registration now includes only active configurations; heading, list, list-item, and buttons remain standard WordPress blocks without empty plugin wrappers.
-- Shared class controls load only the consumed display, position, and z-index map entries. Raw token catalogs, span selectors, and CSS utilities are unchanged.
-- Column width controls no longer duplicate automatic parent styling through a manual notice/button or parent-state subscription.
+- New installations use descriptive `fs-` utility names. There is no conversion of saved short classes. Update matching theme CSS before using this version on an existing site.
+- Use native Dimensions and Layout for standard controls. Theme-defined utilities can extend the inspector per block.
 - Carousel editor scrolling no longer uses child-count state and duplicate scrollbar helper classes; preview classes, IDs, saved content, and frontend behavior are retained.
 - Accordion actions import the supported WordPress 6.9 Interactivity API directly, retaining their synchronous event wrappers and keyboard behavior.
 - Custom blocks register from compiled metadata only; removed the raw-source path fallback and resolver closure.

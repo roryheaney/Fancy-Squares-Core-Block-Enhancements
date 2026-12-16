@@ -91,7 +91,7 @@ if ($showcase_media_id) {
 
 	<div
 		id="<?php echo esc_attr($content_id); ?>"
-		class="fs-accordion__content collapse"
+		class="fs-accordion__content"
 		role="region"
 		aria-labelledby="<?php echo esc_attr($trigger_id); ?>"
 		aria-hidden="true"

@@ -10,7 +10,7 @@
 /// Applies min-width media query based on $grid-breakpoints.
 @mixin media-breakpoint-up($breakpoint) {
 
-	@if map.has-key( $grid-breakpoints, $breakpoint ) {
+	@if map.has-key($grid-breakpoints, $breakpoint) {
 
 		@media (min-width: #{map.get( $grid-breakpoints, $breakpoint )}) {
 			@content;
@@ -21,23 +21,14 @@
 	}
 }
 
-@mixin make-col($size: false) {
+@mixin make-col($size) {
+	$column-ratio: math.div($size, 12);
+	$column-width: math.percentage($column-ratio);
+	$gap-ratio: 1 - $column-ratio;
 
-	@if $size == false {
-		flex: 1 0 0%;
-	} @else if $size == auto {
-		flex: 0 0 auto;
-		width: auto;
-		max-width: none;
+	@if $gap-ratio == 0 {
+		flex: 0 0 $column-width !important;
 	} @else {
-		$column-ratio: math.div($size, 12);
-		$column-width: math.percentage($column-ratio);
-		$gap-ratio: 1 - $column-ratio;
-
-		@if $gap-ratio == 0 {
-			flex: 0 0 $column-width;
-		} @else {
-			flex: 0 0 calc(#{$column-width} - var(--wp--style--block-gap, 0.5em) * #{$gap-ratio});
-		}
+		flex: 0 0 calc(#{$column-width} - var(--wp--style--block-gap, 0.5em) * #{$gap-ratio}) !important;
 	}
 }

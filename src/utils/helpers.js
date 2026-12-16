@@ -1,75 +1,5 @@
-// utils/helpers.js
-import {
-	PADDING_SIDE_TYPES,
-	MARGIN_SIDE_TYPES,
-	NEGATIVE_MARGIN_SIDE_TYPES,
-} from '../config/constants';
-import {
-	getBreakpointAttributeKey,
-	getBreakpointAttributeSuffix,
-	SPACING_BREAKPOINT_KEYS,
-	WIDTH_BREAKPOINT_KEYS,
-} from '../config/breakpoints';
+import { widthKeys } from '../inspector-controls/columns-layout-presets';
 
-const SPACING_CONTROL_SUFFIXES = {
-	all: 'All',
-	horizontal: 'Horizontal',
-	vertical: 'Vertical',
-	top: 'Top',
-	right: 'Right',
-	bottom: 'Bottom',
-	left: 'Left',
-};
-
-const getAllowedControls = ( controls ) => {
-	if ( ! Array.isArray( controls ) || controls.length === 0 ) {
-		return [];
-	}
-
-	return controls.filter( ( control ) =>
-		Object.prototype.hasOwnProperty.call(
-			SPACING_CONTROL_SUFFIXES,
-			control
-		)
-	);
-};
-
-const addSpacingAttributes = ( attributes, prefix, controls ) => {
-	for ( const control of controls ) {
-		const suffix = SPACING_CONTROL_SUFFIXES[ control ];
-		for ( const breakpointKey of SPACING_BREAKPOINT_KEYS ) {
-			attributes[
-				`${ prefix }${ suffix }${ getBreakpointAttributeSuffix(
-					breakpointKey
-				) }`
-			] = {
-				type: 'string',
-				default: '',
-			};
-		}
-	}
-};
-
-const getNegativeSpacingSlug = ( value ) => {
-	if ( value === undefined || value === null ) {
-		return '';
-	}
-
-	const raw = String( value ).trim();
-	if ( ! raw || raw === '0' || raw === '-0' ) {
-		return '';
-	}
-
-	if ( raw.startsWith( '-' ) ) {
-		return raw.slice( 1 );
-	}
-
-	if ( raw.startsWith( 'n' ) ) {
-		return raw.slice( 1 );
-	}
-
-	return raw;
-};
 export function getDisplayValues( values, options, showValues ) {
 	const result = [];
 	for ( const value of values ) {
@@ -101,22 +31,6 @@ export function getSuggestions( options, showValues ) {
 export function generateAttributes( config = {} ) {
 	const attributes = {};
 
-	const paddingControls = getAllowedControls( config.allowedPaddingControls );
-	const positiveMarginControls = getAllowedControls(
-		config.allowedPositiveMarginControls
-	);
-	const negativeMarginControls = getAllowedControls(
-		config.allowedNegativeMarginControls
-	);
-
-	addSpacingAttributes( attributes, 'padding', paddingControls );
-	addSpacingAttributes( attributes, 'margin', positiveMarginControls );
-	addSpacingAttributes(
-		attributes,
-		'negativeMargin',
-		negativeMarginControls
-	);
-
 	for ( const classType of config.classOptions || [] ) {
 		attributes[ `${ classType }Classes` ] = {
 			type: 'array',
@@ -128,17 +42,13 @@ export function generateAttributes( config = {} ) {
 	if ( config.dropdown?.attributeKey ) {
 		attributes[ config.dropdown.attributeKey ] = {
 			type: 'string',
-			default: config.dropdown.default || 'none',
+			default: config.dropdown.default,
 		};
 	}
 
 	if ( config.hasWidthControls ) {
-		for ( const breakpointKey of WIDTH_BREAKPOINT_KEYS ) {
-			attributes[ getBreakpointAttributeKey( 'width', breakpointKey ) ] =
-				{
-					type: 'string',
-					default: '',
-				};
+		for ( const key of Object.values( widthKeys ) ) {
+			attributes[ key ] = { type: 'string', default: '' };
 		}
 	}
 
@@ -157,7 +67,7 @@ export const generateClassName = ( attributes, blockName, BLOCK_CONFIG ) => {
 	const combinedTokens = [];
 
 	if ( config.hasConstrainToggle && attributes.isConstrained ) {
-		combinedTokens.push( 'wp-block-columns--constrained' );
+		combinedTokens.push( 'fs-columns-constrained' );
 	}
 
 	for ( const classType of config.classOptions || [] ) {
@@ -168,96 +78,14 @@ export const generateClassName = ( attributes, blockName, BLOCK_CONFIG ) => {
 	// Add classes from dropdown
 	const dropdownConfig = config.dropdown || {};
 	const uniqueVal = attributes[ dropdownConfig.attributeKey ];
-	if ( uniqueVal && uniqueVal !== 'none' && uniqueVal !== '' ) {
+	if ( uniqueVal ) {
 		combinedTokens.push( uniqueVal );
 	}
 
-	// Add width classes for blocks using width controls.
 	if ( config.hasWidthControls ) {
-		for ( const breakpointKey of WIDTH_BREAKPOINT_KEYS ) {
-			const widthAttrKey = getBreakpointAttributeKey(
-				'width',
-				breakpointKey
-			);
-			const widthValue = attributes[ widthAttrKey ];
-			if ( widthValue && widthValue !== 'auto' && widthValue !== '' ) {
-				combinedTokens.push( widthValue );
-			}
+		for ( const key of Object.values( widthKeys ) ) {
+			combinedTokens.push( attributes[ key ] );
 		}
 	}
-
-	// Add spacing classes.
-	const breakpoints = SPACING_BREAKPOINT_KEYS;
-
-	PADDING_SIDE_TYPES.forEach( ( sideType ) => {
-		breakpoints.forEach( ( breakpoint ) => {
-			const attrKey = `${ sideType.key }${ getBreakpointAttributeSuffix(
-				breakpoint
-			) }`;
-			const value = attributes[ attrKey ];
-			if ( value && value !== '' ) {
-				const breakpointSuffix = breakpoint ? `-${ breakpoint }` : '';
-				if ( Array.isArray( sideType.prefix ) ) {
-					sideType.prefix.forEach( ( prefix ) => {
-						combinedTokens.push(
-							`${ prefix }${ breakpointSuffix }-${ value }`
-						);
-					} );
-				} else {
-					combinedTokens.push(
-						`${ sideType.prefix }${ breakpointSuffix }-${ value }`
-					);
-				}
-			}
-		} );
-	} );
-
-	MARGIN_SIDE_TYPES.forEach( ( sideType ) => {
-		breakpoints.forEach( ( breakpoint ) => {
-			const attrKey = `${ sideType.key }${ getBreakpointAttributeSuffix(
-				breakpoint
-			) }`;
-			const value = attributes[ attrKey ];
-			if ( value && value !== '' ) {
-				const breakpointSuffix = breakpoint ? `-${ breakpoint }` : '';
-				if ( Array.isArray( sideType.prefix ) ) {
-					sideType.prefix.forEach( ( prefix ) => {
-						combinedTokens.push(
-							`${ prefix }${ breakpointSuffix }-${ value }`
-						);
-					} );
-				} else {
-					combinedTokens.push(
-						`${ sideType.prefix }${ breakpointSuffix }-${ value }`
-					);
-				}
-			}
-		} );
-	} );
-
-	NEGATIVE_MARGIN_SIDE_TYPES.forEach( ( sideType ) => {
-		breakpoints.forEach( ( breakpoint ) => {
-			const attrKey = `${ sideType.key }${ getBreakpointAttributeSuffix(
-				breakpoint
-			) }`;
-			const value = attributes[ attrKey ];
-			const negativeSlug = getNegativeSpacingSlug( value );
-			if ( negativeSlug ) {
-				const breakpointSuffix = breakpoint ? `-${ breakpoint }` : '';
-				if ( Array.isArray( sideType.prefix ) ) {
-					sideType.prefix.forEach( ( prefix ) => {
-						combinedTokens.push(
-							`${ prefix }${ breakpointSuffix }-n${ negativeSlug }`
-						);
-					} );
-				} else {
-					combinedTokens.push(
-						`${ sideType.prefix }${ breakpointSuffix }-n${ negativeSlug }`
-					);
-				}
-			}
-		} );
-	} );
-
-	return combinedTokens.join( ' ' );
+	return combinedTokens.filter( Boolean ).join( ' ' );
 };

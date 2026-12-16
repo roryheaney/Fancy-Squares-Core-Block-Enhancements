@@ -1,6 +1,6 @@
 /**
  * Modal Block Styles
- * Bootstrap 5-compatible modal with fs- prefixed classes
+ * Dialog and backdrop transitions
  */
 
 // Modal wrapper
@@ -18,16 +18,10 @@
 	outline: 0;
 
 	// Fade transition
-	&.fade {
-		transition: opacity 0.15s linear;
-		opacity: 0;
+	transition: opacity 0.15s linear;
+	opacity: 0;
 
-		&.show {
-			opacity: 1;
-		}
-	}
-
-	&.show {
+	&.fs-open {
 		opacity: 1;
 	}
 }
@@ -42,16 +36,10 @@
 	height: 100vh;
 	background-color: #000;
 
-	&.fade {
-		opacity: 0;
-		transition: opacity 0.15s linear;
+	transition: opacity 0.15s linear;
+	opacity: 0;
 
-		&.show {
-			opacity: 0.5;
-		}
-	}
-
-	&.show {
+	&.fs-open {
 		opacity: 0.5;
 	}
 }
@@ -78,8 +66,7 @@
 	height: 1em;
 	padding: 0.25em 0.25em;
 	color: #000;
-	background:
-		transparent
+	background: transparent
 		url(data:image/svg\+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27%23000%27%3E%3Cpath%20d%3D%27M.293.293a1%201%200%20011.414%200L8%206.586%2014.293.293a1%201%200%20111.414%201.414L9.414%208l6.293%206.293a1%201%200%2001-1.414%201.414L8%209.414l-6.293%206.293a1%201%200%2001-1.414-1.414L6.586%208%20.293%201.707a1%201%200%20010-1.414z%27%2F%3E%3C%2Fsvg%3E)
 		center/1em auto no-repeat;
 	border: 0;

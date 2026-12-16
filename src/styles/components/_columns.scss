@@ -2,108 +2,53 @@
 @use "../foundation/settings" as *;
 @use "../foundation/mixins" as *;
 
-$column-sizes: (
-	"": false,
-	"auto": auto,
-	"1": 1,
-	"2": 2,
-	"3": 3,
-	"4": 4,
-	"5": 5,
-	"6": 6,
-	"7": 7,
-	"8": 8,
-	"9": 9,
-	"10": 10,
-	"11": 11,
-	"12": 12,
-);
+@mixin render($suffix: "") {
 
-$column-breakpoints: (
-	"": null,
-);
+	// An explicit width takes precedence over the core mobile stacking rule.
+	:root .wp-block-columns > .wp-block-column {
 
-@each $breakpoint-key, $breakpoint-value in $grid-breakpoints {
+		@for $size from 1 through 12 {
+			&.fs-column-width#{$suffix}-#{$size} {
 
-	@if $breakpoint-key != xs {
-		$column-breakpoints: map.merge(
-			$column-breakpoints,
-			(
-				"-#{$breakpoint-key}": $breakpoint-key,
-			)
-		);
+				@include make-col($size);
+			}
+		}
 	}
 }
 
 @mixin render-column-enhancements() {
 
-	.wp-block-columns > .wp-block-column {
+	@include render();
 
-		@each $prefix, $breakpoint in $column-breakpoints {
+	@each $key, $width in $extra-breakpoints {
 
-			@if $prefix == "" {
+		@media (min-width: $width) {
 
-				@each $size-name, $size-value in $column-sizes {
-
-					@if $size-name == "" {
-
-						&.wp-block-column--column {
-
-							@include make-col( $size-value );
-						}
-					} @else {
-						&.wp-block-column--column-#{$size-name} {
-
-							@include make-col( $size-value );
-						}
-					}
-				}
-			} @else {
-
-				@include media-breakpoint-up( $breakpoint ) {
-
-					@each $size-name, $size-value in $column-sizes {
-
-						@if $size-name == "" {
-							&.wp-block-column--column#{$prefix} {
-
-								@include make-col( $size-value );
-							}
-						} @else {
-							&.wp-block-column--column#{$prefix}-#{$size-name} {
-
-								@include make-col( $size-value );
-							}
-						}
-					}
-				}
-			}
+			@include render("-#{$key}");
 		}
 	}
 
-	.wp-block-columns {
-
-		&--constrained {
-			margin-left: auto;
-			margin-right: auto;
-			width: 100%;
-
-			@each $breakpoint, $max-width in $container-max-widths {
-
-				@if map.has-key( $grid-breakpoints, $breakpoint ) {
-
-					@include media-breakpoint-up( $breakpoint ) {
-						max-width: $max-width;
-					}
-				}
-			}
-		}
+	.wp-block-columns > .wp-block-column[class*="fs-column-width-"] {
+		box-sizing: border-box;
 	}
 
-	.is-style-bootstrap {
+	.wp-block-columns:has(> .wp-block-column[class*="fs-column-width-"]) {
+		flex-wrap: wrap !important;
+	}
 
-		&.wp-block-columns {
-			flex-wrap: wrap !important;
+	.wp-block-columns.fs-columns-constrained {
+		margin-left: auto;
+		margin-right: auto;
+		width: 100%;
+
+		@each $breakpoint, $max-width in $container-max-widths {
+
+			@if map.has-key($grid-breakpoints, $breakpoint) {
+
+				@include media-breakpoint-up($breakpoint) {
+					max-width: $max-width;
+				}
+			}
 		}
 	}
 }

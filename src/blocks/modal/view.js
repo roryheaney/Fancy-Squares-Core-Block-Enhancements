@@ -1,7 +1,7 @@
 /**
  * Modal Block - Interactivity API Store
  *
- * Implements modal open/close with Bootstrap 5-style animations (150ms fade),
+ * Implements modal open/close with transitions (150ms fade),
  * focus management, keyboard navigation, and CustomEvents API.
  */
 
@@ -12,10 +12,10 @@ const FOCUSABLE_SELECTOR =
 	'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const hideModalElement = ( modal ) => {
-	modal.classList.remove( 'show' );
+	modal.classList.remove( 'fs-open' );
 	const backdrop = modal.querySelector( '.fs-modal-backdrop' );
 	if ( backdrop ) {
-		backdrop.classList.remove( 'show' );
+		backdrop.classList.remove( 'fs-open' );
 	}
 };
 
@@ -25,10 +25,10 @@ const showModalElement = ( modal, onShown ) => {
 		void modal.offsetHeight;
 
 		window.requestAnimationFrame( () => {
-			modal.classList.add( 'show' );
+			modal.classList.add( 'fs-open' );
 			const backdrop = modal.querySelector( '.fs-modal-backdrop' );
 			if ( backdrop ) {
-				backdrop.classList.add( 'show' );
+				backdrop.classList.add( 'fs-open' );
 			}
 
 			if ( typeof onShown === 'function' ) {
@@ -160,7 +160,7 @@ const { state, actions } = store( 'fancySquaresModal', {
 				return;
 			}
 
-			// Remove .show class for fade-out transition
+			// Remove .fs-open class for fade-out transition
 			hideModalElement( modal );
 
 			// Wait for transition to complete, then hide modal

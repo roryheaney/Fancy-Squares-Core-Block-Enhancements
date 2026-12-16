@@ -8,6 +8,10 @@
 	"description": "List-based dropdown navigation with per-item links and nested content.",
 	"keywords": [ "dropdown", "list", "navigation" ],
 	"supports": {
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
 		"html": false,
 		"anchor": true,
 		"__experimentalLayout": true,

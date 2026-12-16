@@ -1,64 +1,20 @@
 import { frameworkOptionSets } from './generated/framework-tokens';
-import { bleedCoverOptions as defaultBleedCoverOptions } from '../../data/bootstrap-classes/bleed-cover-options';
+import { bleedCoverOptions as defaultBleedCoverOptions } from '../../data/utility-classes/bleed-cover-options';
 import {
 	alertOptions as defaultAlertOptions,
 	borderOptions as defaultBorderOptions,
 	borderRadiusOptions as defaultBorderRadiusOptions,
-} from '../../data/bootstrap-classes/classes';
+} from '../../data/utility-classes/classes';
 
-const getAllowedValues = ( fallback ) =>
-	new Set(
-		( Array.isArray( fallback ) ? fallback : [] )
-			.map( ( option ) =>
-				option?.value === undefined || option?.value === null
-					? ''
-					: String( option.value ).trim()
-			)
-			.filter( ( value ) => value !== undefined )
+const resolveOptionSet = ( key, defaults ) => {
+	const selected = frameworkOptionSets[ key ]?.filter(
+		( { value, label } ) =>
+			typeof label === 'string' &&
+			label.trim() &&
+			defaults.some( ( option ) => option.value === value )
 	);
-
-const normalizeOptionSet = ( options, fallback, allowedValues = null ) => {
-	if ( ! Array.isArray( options ) || options.length === 0 ) {
-		return [ ...fallback ];
-	}
-
-	const normalized = options
-		.map( ( option ) => {
-			if ( ! option || typeof option !== 'object' ) {
-				return null;
-			}
-
-			const label =
-				typeof option.label === 'string' ? option.label.trim() : '';
-			const value =
-				option.value === undefined || option.value === null
-					? ''
-					: String( option.value ).trim();
-
-			if ( ! label ) {
-				return null;
-			}
-
-			if ( allowedValues && ! allowedValues.has( value ) ) {
-				return null;
-			}
-
-			return {
-				label,
-				value,
-			};
-		} )
-		.filter( Boolean );
-
-	return normalized.length > 0 ? normalized : [ ...fallback ];
+	return selected?.length ? selected : defaults;
 };
-
-const resolveOptionSet = ( key, fallback ) =>
-	normalizeOptionSet(
-		frameworkOptionSets?.[ key ],
-		fallback,
-		getAllowedValues( fallback )
-	);
 
 export const bleedCoverOptions = resolveOptionSet(
 	'bleedCoverOptions',

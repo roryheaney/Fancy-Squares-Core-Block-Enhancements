@@ -74,7 +74,7 @@ store( 'fancySquaresAccordionInteractive', {
 				return;
 			}
 
-			if ( content.classList.contains( 'collapsing' ) ) {
+			if ( content.classList.contains( 'fs-transitioning' ) ) {
 				return;
 			}
 
@@ -87,7 +87,7 @@ store( 'fancySquaresAccordionInteractive', {
 				for ( const otherContent of allItems ) {
 					if (
 						otherContent !== content &&
-						otherContent.classList.contains( 'collapsing' )
+						otherContent.classList.contains( 'fs-transitioning' )
 					) {
 						return;
 					}
@@ -116,13 +116,12 @@ store( 'fancySquaresAccordionInteractive', {
 				const height = content.getBoundingClientRect().height;
 				content.style.height = height + 'px';
 				void content.offsetHeight;
-				content.classList.add( 'collapsing' );
-				content.classList.remove( 'collapse', 'show' );
+				content.classList.add( 'fs-transitioning' );
+				content.classList.remove( 'fs-open' );
 				content.style.height = '';
 
 				runTransitionWithFallback( content, () => {
-					content.classList.remove( 'collapsing' );
-					content.classList.add( 'collapse' );
+					content.classList.remove( 'fs-transitioning' );
 					if ( context.allowMultipleOpen ) {
 						context.activeItems = context.activeItems.filter(
 							( id ) => id !== context.itemId
@@ -190,13 +189,12 @@ store( 'fancySquaresAccordionInteractive', {
 						previousItem.getBoundingClientRect().height;
 					previousItem.style.height = prevHeight + 'px';
 					void previousItem.offsetHeight;
-					previousItem.classList.add( 'collapsing' );
-					previousItem.classList.remove( 'collapse', 'show' );
+					previousItem.classList.add( 'fs-transitioning' );
+					previousItem.classList.remove( 'fs-open' );
 					previousItem.style.height = '';
 
 					runTransitionWithFallback( previousItem, () => {
-						previousItem.classList.remove( 'collapsing' );
-						previousItem.classList.add( 'collapse' );
+						previousItem.classList.remove( 'fs-transitioning' );
 
 						previousItem.dispatchEvent(
 							new CustomEvent( 'hidden.fs.accordion', {
@@ -220,15 +218,14 @@ store( 'fancySquaresAccordionInteractive', {
 			} else {
 				context.activeItem = context.itemId;
 			}
-			content.classList.remove( 'collapse' );
-			content.classList.add( 'collapsing' );
+			content.classList.add( 'fs-transitioning' );
 			content.style.height = '0px';
 			void content.offsetHeight;
 			content.style.height = content.scrollHeight + 'px';
 
 			runTransitionWithFallback( content, () => {
-				content.classList.remove( 'collapsing' );
-				content.classList.add( 'collapse', 'show' );
+				content.classList.remove( 'fs-transitioning' );
+				content.classList.add( 'fs-open' );
 				content.style.height = '';
 
 				content.dispatchEvent(

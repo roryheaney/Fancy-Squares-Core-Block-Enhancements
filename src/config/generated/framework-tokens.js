@@ -113,3 +113,5 @@ export const frameworkSpacingScaleOptions = [
 ];
 export const frameworkBreakpointKeys = ["xs","sm","md","lg"];
 export const frameworkOptionSets = {};
+export const frameworkBlockControls = {};
+export const extraBreakpointKeys = ["sm","md","lg"];

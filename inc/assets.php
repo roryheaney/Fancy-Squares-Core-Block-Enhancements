@@ -43,6 +43,23 @@ function fs_core_enhancements_editor_assets() {
 }
 add_action( 'enqueue_block_editor_assets', 'fs_core_enhancements_editor_assets' );
 
+/** Load viewport rules using the same media queries as the WordPress editor. */
+function fs_core_enhancements_enqueue_viewport_styles( $bundle, $base_handle ) {
+	list( $plugin_dir, $plugin_url ) = fs_core_enhancements_get_plugin_paths();
+	$queries = wp_get_viewport_media_queries( wp_get_global_settings( [ 'viewport' ] ) );
+	foreach ( $queries as $viewport => $query ) {
+		$name  = $bundle . '-' . substr( $viewport, 1 );
+		$asset = include $plugin_dir . 'build/' . $name . '.asset.php';
+		wp_enqueue_style(
+			'fs-core-enhancements-' . $name,
+			$plugin_url . 'build/' . $name . '.css',
+			[ $base_handle ],
+			$asset['version'],
+			substr( $query, strlen( '@media ' ) )
+		);
+	}
+}
+
 /**
  * Enqueue editor styles through enqueue_block_assets so they are iframe-safe.
  */
@@ -73,6 +90,7 @@ function fs_core_enhancements_editor_canvas_assets() {
 		[],
 		$asset['version']
 	);
+	fs_core_enhancements_enqueue_viewport_styles( 'columns', 'fs-core-enhancements-editor' );
 }
 add_action( 'enqueue_block_assets', 'fs_core_enhancements_editor_canvas_assets' );
 
@@ -223,6 +241,7 @@ function fs_core_enhancements_enqueue_utilities_style() {
 
 	if ( wp_style_is( 'fs-core-enhancements-utilities', 'registered' ) ) {
 		wp_enqueue_style( 'fs-core-enhancements-utilities' );
+		fs_core_enhancements_enqueue_viewport_styles( 'utilities', 'fs-core-enhancements-utilities' );
 	}
 }
 
@@ -281,6 +300,10 @@ function fs_core_enhancements_maybe_enqueue_frontend_runtime( $block_content, $b
 		if ( $needs_frontend_style ) {
 			fs_core_enhancements_enqueue_frontend_style();
 		}
+	}
+
+	if ( 'core/column' === $block_name && false !== strpos( $block_content, 'fs-column-width-' ) && ! wp_style_is( 'fs-core-enhancements-columns-mobile' ) ) {
+		fs_core_enhancements_enqueue_viewport_styles( 'columns', 'fs-core-enhancements-frontend-style' );
 	}
 
 	if ( ! $utilities_enqueued ) {

@@ -5,6 +5,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Use the native Dimensions panel for image padding, including viewport overrides.
+function fs_core_enhancements_image_padding( $args, $name ) {
+	if ( 'core/image' === $name ) {
+		$args['supports']['spacing']['padding'] = true;
+	}
+	return $args;
+}
+add_filter( 'register_block_type_args', 'fs_core_enhancements_image_padding', 10, 2 );
+
 if ( ! defined( 'FS_CORE_ENHANCEMENTS_OPTION_ENABLED_BLOCKS' ) ) {
 	define( 'FS_CORE_ENHANCEMENTS_OPTION_ENABLED_BLOCKS', 'fs_core_enhancements_enabled_blocks' );
 }
@@ -50,7 +59,7 @@ function fs_core_enhancements_get_custom_blocks() {
 			'name' => 'fs-blocks/alert',
 			'label' => __( 'Alert', 'fancy-squares-core-enhancements' ),
 			'description' => __(
-				'Bootstrap-style alert with selectable variant and spacing.',
+				'Alert with selectable variant and spacing.',
 				'fancy-squares-core-enhancements'
 			),
 			'path' => $build_dir . '/alert',
@@ -86,7 +95,7 @@ function fs_core_enhancements_get_custom_blocks() {
 				'fancy-squares-core-enhancements'
 			),
 			'description' => __(
-				'Interactivity API-driven accordion with Bootstrap 5-quality animations.',
+				'Interactivity API-driven accordion with animated panels.',
 				'fancy-squares-core-enhancements'
 			),
 			'path' => $build_dir . '/accordion-interactive',
@@ -116,7 +125,7 @@ function fs_core_enhancements_get_custom_blocks() {
 			'name' => 'fs-blocks/modal',
 			'label' => __( 'Modal (Interactive)', 'fancy-squares-core-enhancements' ),
 			'description' => __(
-				'Modal dialog using WordPress Interactivity API with Bootstrap 5 animations.',
+				'Modal dialog using WordPress Interactivity API with a fade transition.',
 				'fancy-squares-core-enhancements'
 			),
 			'path' => $build_dir . '/modal',

@@ -40,7 +40,7 @@ export default function Edit( props ) {
 	const blockProps = useBlockProps( {
 		className: [
 			'wp-block-fs-blocks-alert',
-			'alert',
+			'fs-alert',
 			alertStyle,
 			generatedClassName,
 		]

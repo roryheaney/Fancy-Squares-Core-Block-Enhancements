@@ -1,19 +1,11 @@
-// ==========================================
-// File: utilities.scss
-// Bootstrap utility classes generator
-// ==========================================
-// This file generates Bootstrap utility classes that match
-// the options available in the block editor.
+@use "../../styles/utilities/utilities";
+@use "../../styles/foundation/settings" as *;
+@include utilities.render();
 
-@use "../../styles/utilities/bootstrap-utilities" as utils;
-@include utils.generate-spacing-utilities();
-@include utils.generate-responsive-spacing();
-@include utils.generate-display-utilities();
-@include utils.generate-responsive-display();
-@include utils.generate-flex-utilities();
-@include utils.generate-responsive-flex();
-@include utils.generate-gap-utilities();
-@include utils.generate-responsive-gap();
-@include utils.generate-position-utilities();
-@include utils.generate-zindex-utilities();
-@include utils.generate-blend-utilities();
+@each $key, $width in $extra-breakpoints {
+
+	@media (min-width: $width) {
+
+		@include utilities.render("-#{$key}");
+	}
+}

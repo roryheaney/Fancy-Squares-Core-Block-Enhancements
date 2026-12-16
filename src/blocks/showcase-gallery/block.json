@@ -9,6 +9,7 @@
 	"keywords": [ "showcase", "gallery", "media" ],
 	"textdomain": "fancy-squares-core-enhancements",
 	"ancestor": [ "fs-blocks/content-showcase" ],
+	"usesContext": [ "fs-blocks/content-showcase/accordionData" ],
 	"supports": {
 		"html": false,
 		"anchor": true,

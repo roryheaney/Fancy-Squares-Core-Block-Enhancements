@@ -114,7 +114,7 @@ function fs_core_enhancements_get_custom_blocks() {
 		],
 		'modal' => [
 			'name' => 'fs-blocks/modal',
-			'label' => __( 'Modal', 'fancy-squares-core-enhancements' ),
+			'label' => __( 'Modal (Interactive)', 'fancy-squares-core-enhancements' ),
 			'description' => __(
 				'Modal dialog using WordPress Interactivity API with Bootstrap 5 animations.',
 				'fancy-squares-core-enhancements'
@@ -181,7 +181,9 @@ function fs_core_enhancements_register_blocks() {
 
 		$parent_path = $blocks[ $slug ]['path'];
 		if ( file_exists( $parent_path . '/block.json' ) ) {
-			register_block_type( $parent_path );
+			// The Showcase supplies context while rendering its own descendants.
+			$args = 'content-showcase' === $slug ? [ 'skip_inner_blocks' => true ] : [];
+			register_block_type( $parent_path, $args );
 		}
 
 		foreach (

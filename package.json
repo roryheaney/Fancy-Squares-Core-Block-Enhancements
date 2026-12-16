@@ -23,12 +23,12 @@
 		"node": ">=20 <21"
 	},
 	"files": [
-		"build",
-		"data",
-		"inc",
+		"build/**/*.{css,js,json,php,png}",
+		"!build/*-rtl.css",
+		"data/class-families.json",
+		"inc/**/*.php",
 		"fancy-squares-core-enhancements.php",
-		"readme.txt",
-		"README.md"
+		"readme.txt"
 	],
 	"dependencies": {
 		"@10up/block-components": "^1.20.0",
@@ -37,6 +37,8 @@
 	},
 	"devDependencies": {
 		"@wordpress/scripts": "^30.10.0",
+		"adm-zip": "^0.5.16",
+		"fast-glob": "^3.3.3",
 		"rimraf": "^6.0.1"
 	},
 	"scripts": {
@@ -58,6 +60,6 @@
 		"lint:pkg-json": "wp-scripts lint-pkg-json",
 		"lint:all": "npm run lint:js && npm run lint:css && npm run lint:php && npm run lint:pkg-json && npm run lint:md && npm run check:regression-quality",
 		"regression:gate": "npm run lint:all && npm run build && npm run check:regression-quality:plugin",
-		"plugin-zip": "node scripts/check-release-version.mjs && npm run prune:style-stubs && wp-scripts plugin-zip"
+		"plugin-zip": "node scripts/check-release-version.mjs && node scripts/plugin-zip.mjs"
 	}
 }

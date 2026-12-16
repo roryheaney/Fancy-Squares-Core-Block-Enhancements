@@ -39,6 +39,7 @@ function fs_core_enhancements_editor_assets() {
 		$asset['version'],
 		true
 	);
+	wp_set_script_translations( 'fs-core-enhancements', 'fancy-squares-core-enhancements' );
 }
 add_action( 'enqueue_block_editor_assets', 'fs_core_enhancements_editor_assets' );
 

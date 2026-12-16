@@ -44,7 +44,10 @@ function TokenSelectorControl( {
 				<ComboboxControl
 					__next40pxDefaultSize
 					__nextHasNoMarginBottom
-					label={ __( 'Search and select class', 'fs-blocks' ) }
+					label={ __(
+						'Search and select class',
+						'fancy-squares-core-enhancements'
+					) }
 					value={ pendingToken }
 					options={ selectOptions }
 					onChange={ ( nextValue ) =>
@@ -62,13 +65,16 @@ function TokenSelectorControl( {
 					} }
 					disabled={ ! pendingToken }
 				>
-					{ __( 'Add', 'fs-blocks' ) }
+					{ __( 'Add', 'fancy-squares-core-enhancements' ) }
 				</Button>
 			</div>
 			<div className="fs-span-token-control__chips">
 				{ values.length === 0 && (
 					<span className="fs-span-token-control__empty">
-						{ __( 'No classes selected.', 'fs-blocks' ) }
+						{ __(
+							'No classes selected.',
+							'fancy-squares-core-enhancements'
+						) }
 					</span>
 				) }
 				{ values.map( ( token ) => {
@@ -129,26 +135,31 @@ export default function SpanFormatModal( {
 
 	return (
 		<Modal
-			title={ __( 'Span Settings', 'fs-blocks' ) }
+			title={ __( 'Span Settings', 'fancy-squares-core-enhancements' ) }
 			onRequestClose={ closeModal }
 			isDismissible={ true }
 			className="fs-span-modal"
 		>
-			<h3>{ __( 'Bootstrap Classes', 'fs-blocks' ) }</h3>
+			<h3>
+				{ __( 'Bootstrap Classes', 'fancy-squares-core-enhancements' ) }
+			</h3>
 			<ToggleControl
 				__nextHasNoMarginBottom
-				label={ __( 'Show Classes', 'fs-blocks' ) }
+				label={ __(
+					'Show Classes',
+					'fancy-squares-core-enhancements'
+				) }
 				checked={ showValues }
 				onChange={ setShowValues }
 				help={ __(
 					'Display class names instead of labels.',
-					'fs-blocks'
+					'fancy-squares-core-enhancements'
 				) }
 				className="fs-span-modal__show-values-toggle"
 			/>
 			<div className="fs-span-modal__token-grid">
 				<TokenSelectorControl
-					label={ __( 'Display', 'fs-blocks' ) }
+					label={ __( 'Display', 'fancy-squares-core-enhancements' ) }
 					options={ classOptions.displayOptions }
 					values={ displayTokens }
 					showValues={ showValues }
@@ -156,7 +167,7 @@ export default function SpanFormatModal( {
 					onRemoveToken={ onRemoveDisplayToken }
 				/>
 				<TokenSelectorControl
-					label={ __( 'Margin', 'fs-blocks' ) }
+					label={ __( 'Margin', 'fancy-squares-core-enhancements' ) }
 					options={ classOptions.marginOptions }
 					values={ marginTokens }
 					showValues={ showValues }
@@ -164,7 +175,7 @@ export default function SpanFormatModal( {
 					onRemoveToken={ onRemoveMarginToken }
 				/>
 				<TokenSelectorControl
-					label={ __( 'Padding', 'fs-blocks' ) }
+					label={ __( 'Padding', 'fancy-squares-core-enhancements' ) }
 					options={ classOptions.paddingOptions }
 					values={ paddingTokens }
 					showValues={ showValues }
@@ -172,7 +183,10 @@ export default function SpanFormatModal( {
 					onRemoveToken={ onRemovePaddingToken }
 				/>
 				<TokenSelectorControl
-					label={ __( 'Position', 'fs-blocks' ) }
+					label={ __(
+						'Position',
+						'fancy-squares-core-enhancements'
+					) }
 					options={ classOptions.positionOptions }
 					values={ positionTokens }
 					showValues={ showValues }
@@ -184,7 +198,7 @@ export default function SpanFormatModal( {
 				<p className="fs-span-modal__preserved-note">
 					{ __(
 						'Additional existing classes are preserved:',
-						'fs-blocks'
+						'fancy-squares-core-enhancements'
 					) }{ ' ' }
 					<code>{ otherTokens.join( ' ' ) }</code>
 				</p>
@@ -192,10 +206,15 @@ export default function SpanFormatModal( {
 
 			<hr className="fs-span-modal__separator" />
 
-			<h3>{ __( 'Colors', 'fs-blocks' ) }</h3>
+			<h3>{ __( 'Colors', 'fancy-squares-core-enhancements' ) }</h3>
 			<div className="fs-span-modal__color-grid">
 				<div className="fs-span-modal__color-column">
-					<strong>{ __( 'Text Color', 'fs-blocks' ) }</strong>
+					<strong>
+						{ __(
+							'Text Color',
+							'fancy-squares-core-enhancements'
+						) }
+					</strong>
 					<ColorPalette
 						colors={ themePalette }
 						value={ textColor || undefined }
@@ -208,7 +227,12 @@ export default function SpanFormatModal( {
 				</div>
 
 				<div className="fs-span-modal__color-column">
-					<strong>{ __( 'Background Color', 'fs-blocks' ) }</strong>
+					<strong>
+						{ __(
+							'Background Color',
+							'fancy-squares-core-enhancements'
+						) }
+					</strong>
 					<ColorPalette
 						colors={ themePalette }
 						value={ backgroundColor || undefined }
@@ -224,7 +248,7 @@ export default function SpanFormatModal( {
 				<p className="fs-span-modal__preserved-note">
 					{ __(
 						'Additional existing inline styles are preserved:',
-						'fs-blocks'
+						'fancy-squares-core-enhancements'
 					) }{ ' ' }
 					<code>{ otherStyleDeclarations.join( '; ' ) }</code>
 				</p>
@@ -232,13 +256,13 @@ export default function SpanFormatModal( {
 
 			<div className="fs-span-modal__actions">
 				<Button variant="primary" onClick={ applySpanFormat }>
-					{ __( 'Apply', 'fs-blocks' ) }
+					{ __( 'Apply', 'fancy-squares-core-enhancements' ) }
 				</Button>
 				<Button variant="secondary" onClick={ removeSpanFormat }>
-					{ __( 'Remove Format', 'fs-blocks' ) }
+					{ __( 'Remove Format', 'fancy-squares-core-enhancements' ) }
 				</Button>
 				<Button variant="tertiary" onClick={ closeModal }>
-					{ __( 'Cancel', 'fs-blocks' ) }
+					{ __( 'Cancel', 'fancy-squares-core-enhancements' ) }
 				</Button>
 			</div>
 		</Modal>

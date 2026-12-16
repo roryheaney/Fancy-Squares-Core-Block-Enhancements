@@ -279,11 +279,12 @@ function fs_core_enhancements_cover_render_embed_background( $block_content, $em
  * @return string Modified block HTML.
  */
 function fs_core_enhancements_cover_render( $block_content, $block ) {
-	if ( ! isset( $block['blockName'] ) || 'core/cover' !== $block['blockName'] ) {
+	$attrs = $block['attrs'];
+	// A native video embed owns the background, even on Covers with saved plugin settings.
+	if ( 'embed-video' === ( $attrs['backgroundType'] ?? '' ) ) {
 		return $block_content;
 	}
 
-	$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : [];
 	$use_embed_background = ! empty( $attrs['useEmbedBackground'] );
 	$embed_background_url = isset( $attrs['embedBackgroundUrl'] ) ? (string) $attrs['embedBackgroundUrl'] : '';
 

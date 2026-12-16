@@ -169,6 +169,7 @@ store( 'fancySquaresTabsInteractive', {
 			}
 
 			context.activeTab = context.tabId;
+			ref.focus();
 
 			window.requestAnimationFrame( () => {
 				const newPanelWrapper = findTabPanel( tabsRoot, context.tabId );
@@ -222,10 +223,6 @@ store( 'fancySquaresTabsInteractive', {
 							} )
 						);
 					}
-				}
-
-				if ( ref ) {
-					ref.focus();
 				}
 			} );
 		} ),

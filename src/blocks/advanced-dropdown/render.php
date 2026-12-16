@@ -109,6 +109,21 @@ $initial_resolved_item_id =
 	$default_first_item_visible && '' !== $default_item_id
 		? $default_item_id
 		: '';
+
+// Viewport-specific placement starts in the browser. Use each menu's own initial selection here.
+$is_active_item = static function () {
+	$context = wp_interactivity_get_context();
+	return $context['defaultFirstItemVisible'] && $context['defaultItemId'] === $context['itemId'];
+};
+wp_interactivity_state( 'fancySquaresAdvancedDropdown', [
+	'isActive' => $is_active_item,
+	'isHidden' => static function () use ( $is_active_item ) {
+		return ! $is_active_item();
+	},
+	'ariaExpanded' => static function () use ( $is_active_item ) {
+		return $is_active_item() ? 'true' : 'false';
+	},
+] );
 $is_left_layout = 'left' === $top_level_layout;
 $left_instructions_id = $block_id . '-left-instructions';
 
@@ -136,7 +151,7 @@ $ensure_safe_rel = static function( $rel, $opens_in_new_tab ) {
 	data-wp-interactive="fancySquaresAdvancedDropdown"
 	<?php echo wp_interactivity_data_wp_context( $initial_context ); ?>
 	<?php if ( $is_left_layout ) : ?>
-		data-wp-init--responsive-panels="callbacks.initResponsivePanelsLayout"
+		data-wp-init="callbacks.initResponsivePanelsLayout"
 	<?php endif; ?>
 >
 	<?php if ( $is_left_layout ) : ?>

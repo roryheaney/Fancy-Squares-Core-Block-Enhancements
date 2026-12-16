@@ -14,18 +14,7 @@ defined('ABSPATH') || exit;
  * @return string Modified block HTML.
  */
 function fs_accordion_interactive_render_block($block_content, $block) {
-	if (
-		! is_array( $block ) ||
-		! isset( $block['blockName'] ) ||
-		'fs-blocks/accordion-interactive' !== $block['blockName']
-	) {
-		return $block_content;
-	}
-
-	$open_first_item = !empty($block['attrs']['openFirstItem']);
-
-	// If openFirstItem is false, nothing to do
-	if (!$open_first_item) {
+	if (empty($block['attrs']['openFirstItem'])) {
 		return $block_content;
 	}
 
@@ -82,4 +71,4 @@ function fs_accordion_interactive_render_block($block_content, $block) {
 
 	return $processor->get_updated_html();
 }
-add_filter('render_block', 'fs_accordion_interactive_render_block', 10, 2);
+add_filter('render_block_fs-blocks/accordion-interactive', 'fs_accordion_interactive_render_block', 10, 2);

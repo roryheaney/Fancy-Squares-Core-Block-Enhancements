@@ -16,10 +16,6 @@ defined( 'ABSPATH' ) || exit;
  * @return string
  */
 function fs_core_enhancements_convert_modal_trigger_anchor_to_button( $html ) {
-	if ( '' === $html || false === strpos( $html, 'data-fs-modal-trigger="1"' ) ) {
-		return $html;
-	}
-
 	$trigger_attribute_offset = strpos( $html, 'data-fs-modal-trigger="1"' );
 	if ( false === $trigger_attribute_offset ) {
 		return $html;

@@ -16,24 +16,25 @@ defined('ABSPATH') || exit;
  */
 function fs_core_enhancements_columns_render($block_content, $block)
 {
-	if (
-		isset($block['blockName']) &&
-		'core/columns' === $block['blockName'] &&
-		! empty($block['attrs']['isList'])
-	) {
-		$processor = new WP_HTML_Tag_Processor($block_content);
-		if ($processor->next_tag(array('tag_name' => 'div', 'class_name' => 'wp-block-columns'))) {
-			$processor->set_attribute('role', 'list');
-			$processor->add_class('wp-block-fancysquares-columns');
-			while ($processor->next_tag(array('tag_name' => 'div', 'class_name' => 'wp-block-column'))) {
-				$processor->set_attribute('role', 'listitem');
-				$processor->add_class('wp-block-fancysquares-column');
-			}
+	if (empty($block['attrs']['isList'])) {
+		return $block_content;
+	}
 
-			$block_content = $processor->get_updated_html();
+	$processor = WP_HTML_Processor::create_fragment($block_content);
+	if (! $processor->next_tag() || ! $processor->has_class('wp-block-columns')) {
+		return $block_content;
+	}
+
+	$processor->set_attribute('role', 'list');
+	$processor->add_class('wp-block-fancysquares-columns');
+	$column_depth = $processor->get_current_depth() + 1;
+	while ($processor->next_tag(['class_name' => 'wp-block-column'])) {
+		if ($processor->get_current_depth() === $column_depth) {
+			$processor->set_attribute('role', 'listitem');
+			$processor->add_class('wp-block-fancysquares-column');
 		}
 	}
 
-	return $block_content;
+	return $processor->get_updated_html();
 }
 add_filter('render_block_core/columns', 'fs_core_enhancements_columns_render', 10, 2);

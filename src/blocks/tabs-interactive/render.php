@@ -19,8 +19,6 @@ $block_id = fs_core_enhancements_get_prefixed_block_id(
 	'fs-tabs-interactive-'
 );
 
-$active_tab = '';
-
 $tabs = [];
 if ( isset( $block ) && $block instanceof WP_Block ) {
 	foreach ( $block->inner_blocks as $inner_block ) {
@@ -48,10 +46,7 @@ if ( empty( $tabs ) ) {
 	return;
 }
 
-$tab_ids = array_column( $tabs, 'id' );
-if ( '' === $active_tab || ! in_array( $active_tab, $tab_ids, true ) ) {
-	$active_tab = $tabs[0]['id'];
-}
+$active_tab = $tabs[0]['id'];
 
 $responsive_enabled = isset( $attributes['responsiveTabs'] ) && $attributes['responsiveTabs'];
 $vertical_enabled = isset( $attributes['verticalTabs'] ) && $attributes['verticalTabs'];
@@ -74,6 +69,20 @@ $wrapper_attributes = get_block_wrapper_attributes(
 $initial_context = [
 	'activeTab' => $active_tab,
 ];
+
+$is_active_tab = static function () {
+	$context = wp_interactivity_get_context();
+	return $context['activeTab'] === $context['tabId'];
+};
+wp_interactivity_state( 'fancySquaresTabsInteractive', [
+	'isActive' => $is_active_tab,
+	'ariaSelected' => static function () use ( $is_active_tab ) {
+		return $is_active_tab() ? 'true' : 'false';
+	},
+	'tabIndex' => static function () use ( $is_active_tab ) {
+		return $is_active_tab() ? '0' : '-1';
+	},
+] );
 ?>
 <div
 	<?php echo $wrapper_attributes; ?>

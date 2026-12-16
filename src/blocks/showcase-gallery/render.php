@@ -5,19 +5,15 @@
  *
  * @param array  $attributes Block attributes.
  * @param string $content    Block inner content (unused).
+ * @param WP_Block $block    Block instance with the parent Showcase context.
  */
 
 defined('ABSPATH') || exit;
 
-$stack_context = function_exists('fs_showcase_context_stack_peek')
-	? fs_showcase_context_stack_peek()
-	: null;
-$items_data = is_array($stack_context) && isset($stack_context['itemsData'])
-	? $stack_context['itemsData']
-	: [];
-$active_item_id = is_array($stack_context) && isset($stack_context['activeItemId'])
-	? sanitize_html_class((string) $stack_context['activeItemId'])
-	: '';
+// Standalone gallery renders have no parent and display the existing placeholder.
+$accordion_data = $block->context['fs-blocks/content-showcase/accordionData'] ?? null;
+$items_data = $accordion_data['itemsData'] ?? [];
+$active_item_id = $accordion_data['activeItemId'] ?? '';
 
 $transition_type = isset($attributes['transitionType'])
 	? sanitize_key($attributes['transitionType'])
@@ -75,7 +71,11 @@ $wrapper_attributes = get_block_wrapper_attributes(
 ?>
 <div
 	<?php echo $wrapper_attributes; ?>
-	data-wp-class--has-no-media="!state.hasActiveMedia">
+	<?php if (null !== $accordion_data) : ?>
+		data-wp-interactive="fancySquaresContentShowcase"
+		data-wp-class--has-no-media="!state.hasActiveMedia"
+	<?php endif; ?>
+>
 	<?php if (empty($items_list)) : ?>
 		<div class="showcase-gallery__placeholder">
 			<p><?php esc_html_e('No media available for this showcase.', 'fancy-squares-core-enhancements'); ?></p>

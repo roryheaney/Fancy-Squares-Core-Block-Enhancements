@@ -3,7 +3,7 @@
  * Render callback for the Content Showcase block.
  *
  * @param array    $attributes Block attributes.
- * @param string   $content    Block inner content.
+ * @param string   $content    Empty until the gallery context is available.
  * @param WP_Block $block      Block instance.
  */
 
@@ -31,35 +31,45 @@ if ( $hide_gallery ) {
 }
 $classes = fs_core_enhancements_get_sanitized_classes( $classes, $attributes );
 
-$accordion_data = function_exists( 'fs_showcase_context_stack_peek' )
-	? fs_showcase_context_stack_peek()
-	: null;
-
-if (
-	! is_array( $accordion_data ) &&
-	isset( $block->parsed_block ) &&
-	is_array( $block->parsed_block ) &&
-	function_exists( 'fs_showcase_collect_accordion_data' )
-) {
-	$accordion_data = fs_showcase_collect_accordion_data( $block->parsed_block );
-}
-
-if ( ! is_array( $accordion_data ) ) {
-	$accordion_data = [
-		'itemsData' => [],
-		'activeItemId' => '',
-	];
-}
-
-$items_data = $accordion_data['itemsData'] ?? [];
-$active_item_id = $accordion_data['activeItemId'] ?? '';
-
+$accordion_data = fs_showcase_collect_accordion_data( $block->parsed_block ) ?? [
+	'activeItemId' => '',
+	'itemsData' => [],
+];
 $initial_context = [
 	'blockId' => $block_id,
-	'activeItemId' => $active_item_id,
-	'itemsData' => $items_data,
+	'activeItemId' => $accordion_data['activeItemId'],
+	'itemsData' => $accordion_data['itemsData'],
 	'sourceEventName' => $source_event_name,
 ];
+
+wp_interactivity_state( 'fancySquaresContentShowcase', [
+	'isActiveMedia' => static function () {
+		$context = wp_interactivity_get_context();
+		return $context['activeItemId'] === $context['itemId'];
+	},
+	'hasActiveMedia' => static function () {
+		$context = wp_interactivity_get_context();
+		return ! empty( $context['itemsData'][ $context['activeItemId'] ]['hasMedia'] );
+	},
+] );
+
+// Post Template recreates its descendants, so provide gallery context throughout this render.
+$provide_gallery_context = static function ( $context, $parsed_block ) use ( $accordion_data ) {
+	if ( 'fs-blocks/showcase-gallery' === $parsed_block['blockName'] ) {
+		$context['fs-blocks/content-showcase/accordionData'] = $accordion_data;
+	}
+	return $context;
+};
+add_filter( 'render_block_context', $provide_gallery_context, 10, 2 );
+try {
+	// Preserve inherited child context without applying Showcase layout to the first child.
+	$inner = clone $block;
+	$inner->name = 'core/null';
+	$inner->parsed_block['blockName'] = 'core/null';
+	$content = $inner->render( [ 'dynamic' => false ] );
+} finally {
+	remove_filter( 'render_block_context', $provide_gallery_context );
+}
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	[
@@ -71,7 +81,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	<?php echo $wrapper_attributes; ?>
 	data-wp-interactive="fancySquaresContentShowcase"
 	<?php echo wp_interactivity_data_wp_context( $initial_context ); ?>
-	data-wp-init--showcase="callbacks.initShowcase"
+	data-wp-init="callbacks.initShowcase"
 >
 	<?php echo $content; ?>
 </div>

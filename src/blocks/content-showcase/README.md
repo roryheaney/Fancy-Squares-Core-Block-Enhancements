@@ -63,15 +63,14 @@ ref.dispatchEvent( event );
 
 Then set `sourceEventName` on the wrapper to `shown.fs.tabs`.
 
-## SSR Context Stack
+## Server-rendered gallery context
 
-WordPress renders inner blocks before the parent render callback. The gallery
-needs access to `itemsData` during server render, so a render filter maintains a
-per-render context stack:
-
-- `inc/render-filters/content-showcase-context.php` pushes data on pre-render.
-- The wrapper reads the stack when emitting `data-wp-context`.
-- The gallery reads the same stack for SSR output.
+The Showcase collects media from its first accordion and passes the selection
+to its galleries through `fs-blocks/content-showcase/accordionData`. Its
+`render_block_context` filter runs only while rendering the inner blocks, so
+galleries inside a Query Loop also receive their parent’s media. Each nested
+Showcase supplies its own selection. The gallery uses the Showcase store even
+when a different interactive block such as Tabs surrounds it.
 
 ## Media Notes
 

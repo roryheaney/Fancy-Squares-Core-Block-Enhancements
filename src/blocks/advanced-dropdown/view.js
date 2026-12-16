@@ -9,13 +9,14 @@ const findDropdownRoot = ( ref ) =>
 	ref?.closest( '[data-fs-advanced-dropdown-root]' );
 
 const MOBILE_MEDIA_QUERY = '(max-width: 781px)';
-const DESKTOP_PANELS_SELECTOR = '.fs-advanced-dropdown__desktop-panels';
+const DESKTOP_PANELS_SELECTOR =
+	':scope > .fs-advanced-dropdown__layout > .fs-advanced-dropdown__desktop-panels';
 const PANEL_SELECTOR = '.fs-advanced-dropdown__panel[data-fs-item-id]';
 const ITEM_SELECTOR = '.fs-advanced-dropdown__item[data-fs-item-id]';
 
-const getToggleButtons = ( root ) =>
-	Array.from(
-		root?.querySelectorAll( '.fs-advanced-dropdown__toggle' ) || []
+const getDropdownElements = ( root, selector ) =>
+	Array.from( root.querySelectorAll( selector ) ).filter(
+		( element ) => findDropdownRoot( element ) === root
 	);
 
 const getDefaultItemId = ( context ) =>
@@ -51,21 +52,10 @@ const closeCurrentItem = ( context ) => {
 };
 
 const placePanelsForViewport = ( root, useMobileLayout ) => {
-	if ( ! root ) {
-		return;
-	}
-
 	const desktopPanelsContainer = root.querySelector(
 		DESKTOP_PANELS_SELECTOR
 	);
-	if ( ! desktopPanelsContainer ) {
-		return;
-	}
-
-	const panels = Array.from( root.querySelectorAll( PANEL_SELECTOR ) );
-	if ( panels.length === 0 ) {
-		return;
-	}
+	const panels = getDropdownElements( root, PANEL_SELECTOR );
 
 	if ( ! useMobileLayout ) {
 		for ( const panel of panels ) {
@@ -77,7 +67,7 @@ const placePanelsForViewport = ( root, useMobileLayout ) => {
 	}
 
 	const itemsById = new Map(
-		Array.from( root.querySelectorAll( ITEM_SELECTOR ) ).map( ( item ) => [
+		getDropdownElements( root, ITEM_SELECTOR ).map( ( item ) => [
 			item.getAttribute( 'data-fs-item-id' ),
 			item,
 		] )
@@ -120,12 +110,6 @@ store( 'fancySquaresAdvancedDropdown', {
 				return;
 			}
 
-			const desktopPanelsContainer = ref.querySelector(
-				DESKTOP_PANELS_SELECTOR
-			);
-			if ( ! desktopPanelsContainer ) {
-				return;
-			}
 			const context = getContext();
 
 			const mediaQuery = window.matchMedia( MOBILE_MEDIA_QUERY );
@@ -243,7 +227,10 @@ store( 'fancySquaresAdvancedDropdown', {
 				return;
 			}
 
-			const toggles = getToggleButtons( root );
+			const toggles = getDropdownElements(
+				root,
+				'.fs-advanced-dropdown__toggle'
+			);
 			if ( toggles.length < 2 ) {
 				return;
 			}

@@ -8,8 +8,15 @@ export default function initCoverVideoControls() {
 			return;
 		}
 
-		// Autoplay may still be waiting for a lazy source or media readiness.
-		let playing = ! video.paused || video.autoplay;
+		const motionPreference = window.matchMedia(
+			'(prefers-reduced-motion: reduce)'
+		);
+		// Core can clear autoplay after setup, before a lazy video emits any playback events.
+		const corePausesAutoplay =
+			video.dataset.wpInteractive === 'core/cover' &&
+			motionPreference.matches;
+		let playing =
+			! video.paused || ( video.autoplay && ! corePausesAutoplay );
 		let playRequest = 0;
 		let initialLoading = video.readyState < 3;
 		const updateControl = () => {
@@ -57,10 +64,11 @@ export default function initCoverVideoControls() {
 		} );
 		video.addEventListener( 'canplay', () => {
 			initialLoading = false;
-			updateControl();
-			// Native lazy autoplay has no promise to report policy rejection.
-			if ( playing && video.paused ) {
+			// WordPress may cancel autoplay while a lazy source is still pending.
+			if ( playing && video.autoplay && video.paused ) {
 				playVideo();
+			} else {
+				syncPlayback();
 			}
 		} );
 		video.addEventListener( 'pause', () => {
@@ -90,9 +98,6 @@ export default function initCoverVideoControls() {
 		} );
 
 		if ( video.dataset.fsReducedMotion === 'true' ) {
-			const motionPreference = window.matchMedia(
-				'(prefers-reduced-motion: reduce)'
-			);
 			// PHP withheld autoplay so the poster is shown before this decision.
 			if ( motionPreference.matches ) {
 				pauseVideo();

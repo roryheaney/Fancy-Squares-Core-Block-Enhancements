@@ -45,7 +45,7 @@ Padding, margin, and negative margin panels appear only for blocks configured in
 
 - List Settings: adds list semantics to `core/columns` and `core/column`
 - Media Settings: lazy video loading, custom play overlay, forced image lazy-loading opt-out
-- Cover embed background: for `core/cover`, enable **Use embed background** and paste a YouTube/Vimeo URL to replace native cover media
+- For a Cover with an image or uploaded video, enable **Use embed background** and paste a YouTube or Vimeo URL. When you select a native WordPress video embed, WordPress controls the player and the plugin hides its Cover panel. Switching back to an image or uploaded video restores the saved plugin settings.
 - Cover reduced motion: for native video Covers, **Support reduced motion** appears directly below **Lazy Load Video** in **Cover Settings**, defaults to enabled, and can be disabled independently for each Cover
 - Modal Settings: converts `core/button` into a modal trigger
 
@@ -99,7 +99,7 @@ Select a Cover with a native video background and open **Cover Settings**. **Sup
 - With JavaScript disabled and this setting enabled, autoplay remains off and the existing poster stays visible. The JavaScript-powered button is hidden.
 - The plugin does not generate a poster or substitute the post's featured image. Use the Cover block's existing **Set poster image** option. Without a poster, no fallback image is supplied.
 
-**Per-block rollback:** select the Cover, switch off **Support reduced motion** in **Cover Settings**, and save/update the page or template containing it. Reload the frontend and clear any page/CDN cache that serves old HTML. This restores the previous autoplay behavior and disables preference-change handling for that Cover only, while retaining the pause/play button and decorative-video attributes. Other Covers are unaffected. Re-enable the toggle and save to restore support; no asset rebuild is needed.
+To turn off reduced-motion handling by the plugin for one Cover, disable **Support reduced motion**, save the page or template, and refresh the frontend. Clear cached HTML if necessary. The playback button remains available. WordPress 7.2 can still pause autoplay for visitors who prefer reduced motion. Re-enable the toggle and save to restore early autoplay prevention and live preference handling.
 
 There is no sitewide reduced-motion checkbox in **Settings > Fancy Squares Blocks**. The previously introduced sitewide option is no longer read; this control belongs to each Cover's block settings. The toggle is hidden for image backgrounds and embed mode, retaining its value if the Cover later returns to a native video background.
 

@@ -277,7 +277,7 @@ function EditSpan( { isActive, value, onChange } ) {
 		<>
 			<RichTextToolbarButton
 				icon="editor-code"
-				title={ __( 'Span', 'fs-blocks' ) }
+				title={ __( 'Span', 'fancy-squares-core-enhancements' ) }
 				onClick={ onToggleFormat }
 				isActive={ isActive }
 			/>
@@ -315,7 +315,7 @@ function EditSpan( { isActive, value, onChange } ) {
 }
 
 registerFormatType( 'fs/span', {
-	title: __( 'Span', 'fs-blocks' ),
+	title: __( 'Span', 'fancy-squares-core-enhancements' ),
 	tagName: 'span',
 	className: 'fs-block-span',
 	icon: 'editor-code',

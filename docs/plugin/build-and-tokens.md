@@ -19,11 +19,13 @@ its post-build audit, and the standalone audit remains available for existing
 artifacts. Do not replace these checks with a missing-artifact skip wrapper.
 
 Custom blocks register only from compiled metadata in `build/blocks/`. Source
-files are build inputs, not a fallback for incomplete release packages. Plugin
-ZIP packaging uses `wp-scripts plugin-zip`. Before creating the archive,
+files are build inputs, not a fallback for incomplete release packages.
 `npm run plugin-zip` checks the PHP plugin header, `readme.txt` stable tag,
 `README.md` current version and both root versions in `package-lock.json`
-against `package.json`.
+against `package.json`. It then runs `npm run build` and packages the files
+matched by the `files` patterns in `package.json` under the plugin slug.
+Keep the numbered JavaScript chunks and block-level RTL styles. Only
+`data/class-families.json` is read from `data/` at runtime.
 
 ## Token Source Order
 

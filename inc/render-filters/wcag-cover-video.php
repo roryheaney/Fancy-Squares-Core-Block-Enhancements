@@ -38,7 +38,7 @@ function fs_core_enhancements_get_cover_background_video($block_content)
  */
 function fs_core_enhancements_wcag_cover_video_render($block_content, $block)
 {
-	if ('core/cover' !== ($block['blockName'] ?? '') || ! empty($block['attrs']['useEmbedBackground'])) {
+	if (! empty($block['attrs']['useEmbedBackground'])) {
 		return $block_content;
 	}
 

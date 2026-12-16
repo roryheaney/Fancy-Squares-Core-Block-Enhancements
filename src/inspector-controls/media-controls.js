@@ -169,7 +169,10 @@ export default function MediaControls( { BlockEdit, ...props } ) {
 		}
 	}, [ isCoverEmbedMode, embedPreview.embedUrl ] );
 
-	if ( ! isSelected ) {
+	if (
+		! isSelected ||
+		( isCoverBlock && attributes.backgroundType === 'embed-video' )
+	) {
 		return <BlockEdit { ...props } />;
 	}
 
@@ -303,7 +306,7 @@ export default function MediaControls( { BlockEdit, ...props } ) {
 										supportReducedMotion: value,
 									} )
 								}
-								help="Show the existing poster instead of autoplaying when visitors prefer reduced motion. Disable for this Cover only; pause/play controls remain available."
+								help="Prevent autoplay before the video loads for visitors who prefer reduced motion. WordPress 7.2 can still pause the video when this setting is off."
 							/>
 							<ToggleControl
 								__nextHasNoMarginBottom

@@ -13,7 +13,6 @@ and any other children can react to the active item.
 - Gallery (right column): `fs-blocks/showcase-gallery`
 
 The gallery is restricted via `ancestor` so it must live inside the wrapper.
-WordPress 6.9+ is required for `ancestor` support.
 
 ## Data Flow (Runtime)
 

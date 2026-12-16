@@ -8,7 +8,8 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 
 ## Requirements
 
--   WordPress 6.9+
+-   WordPress 6.9+ (tested through 7.2)
+-   PHP 7.2.24+ for WordPress 6.9 or PHP 7.4+ for WordPress 7.0–7.2
 -   Node 20.x and npm 10+ for local builds
 
 ## Quick Start

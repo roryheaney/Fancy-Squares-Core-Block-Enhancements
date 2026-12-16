@@ -5,7 +5,7 @@
  * Description: Adds additional classes and unique dropdowns to core blocks (heading, paragraph, list, button, columns, etc.).
  * Version: 1.3.1
  * Requires at least: 6.9
- * Tested up to: 6.9
+ * Tested up to: 7.2
  * Requires PHP: 7.2.24
  * Author: Rory Heaney
  * License: GPLv2 or later

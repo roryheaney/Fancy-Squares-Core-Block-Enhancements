@@ -1,6 +1,6 @@
 # Block Extensions System
 
-How core blocks get token-driven inspector controls and className generation. This is the primary mechanism for extending core/paragraph and core/columns with framework-aware class controls.
+Use the [developer guide](../../docs/plugin/developer-guide.md) for the editor registration and PHP catalog steps.
 
 ## Two parallel mechanisms (do not conflate)
 
@@ -9,7 +9,7 @@ How core blocks get token-driven inspector controls and className generation. Th
 - **Library**: `registerBlockExtension()` from `@10up/block-components`
 - **Scope**: Iterates `ALLOWED_BLOCKS` from `src/config/blockConfig.js` and registers one extension per core block.
 - **What it does**: Adds custom attributes via `generateAttributes(config)`, renders inspector panels via `BlockEdit` component, generates className via `generateClassName(attrs, blockName, BLOCK_CONFIG)`.
-- **Extension naming**: `custom-${blockName.replace('core/', '')}` (e.g. `custom-heading`, `custom-paragraph`).
+- **Extension naming**: `custom-${blockName.replace('core/', '')}` (for example `custom-paragraph`).
 
 ### Mechanism 2: withCustomAttributes filter (special blocks)
 - **File**: `src/extensions/core/block-enhancements.js`

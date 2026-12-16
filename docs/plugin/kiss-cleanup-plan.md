@@ -1,4 +1,6 @@
-# New-build KISS cleanup plan
+# Archived KISS cleanup plan
+
+This records a completed cleanup. Its WordPress requirements, implementation notes and commands describe that earlier build. Use the [current guide](../../README.md) for new work.
 
 ## Contract
 

@@ -4,17 +4,16 @@ Local implementation notes for `fs-blocks/tabs-interactive`.
 
 ## Event Contract
 
-The block dispatches these CustomEvents from tab trigger elements:
+The server selects the first tab when tabs are present. Selecting the active tab does nothing. The trigger buttons dispatch bubbling events when switching tabs.
 
-- `show.fs.tabs` (cancelable) before tab switch.
-- `shown.fs.tabs` after the new tab is fully shown.
-- `hide.fs.tabs` (cancelable) before previous tab hides.
-- `hidden.fs.tabs` after previous tab is fully hidden.
+- `hide.fs.tabs` on the previous trigger and `show.fs.tabs` on the next trigger are cancelable. Preventing either cancels the switch.
+- `hidden.fs.tabs` and `shown.fs.tabs` report completion for their respective tabs.
 
 ### Event detail payload
 
-- `from`: previous tab ID (or empty on first activation).
-- `to`: next tab ID.
+- `from` is the previous tab ID.
+- `to` is the next tab ID.
+- `itemId` matches `from` for hide and hidden, or `to` for show and shown.
 
 ## Watcher Examples
 

@@ -2,9 +2,7 @@
 
 ## Purpose
 
-Wrapper block that syncs an interactive source (default: accordion) with a
-showcase gallery. It provides local Interactivity API context so the gallery
-and any other children can react to the active item.
+The wrapper syncs its first accordion with a gallery. Each Showcase has its own selection.
 
 ## Structure
 
@@ -14,53 +12,16 @@ and any other children can react to the active item.
 
 The gallery is restricted via `ancestor` so it must live inside the wrapper.
 
-## Data Flow (Runtime)
+## Media selection
 
-1. Wrapper computes `itemsData` + `activeItemId` on the server.
-2. Wrapper outputs `data-wp-context` with those values.
-3. Wrapper listens for the source event and updates `activeItemId`.
-4. Gallery uses derived state to show the active media.
+1. `fs_showcase_collect_accordion_data()` in `inc/render-filters/content-showcase-context.php` finds the first accordion outside nested Showcases. It reads each direct accordion item's `itemId` and `showcaseMediaId`.
+2. The wrapper starts with the first item that has media and puts `itemsData`, `activeItemId` and `sourceEventName` in `data-wp-context`.
+3. `callbacks.initShowcase` listens on the wrapper for a bubbling event, normally `shown.fs.accordion`. If `detail.itemId` matches an entry with media, it updates `activeItemId`. An item without media leaves the current selection in place.
+4. The gallery uses derived state to show the selected media.
 
-## Interactivity API
+## Extending the source
 
-- Context is local and inherited by descendants.
-- Derived state in `view.js` reads `context.activeItemId`.
-- Updates happen through `getContext()` inside callbacks.
-- The wrapper updates `activeItemId`, so all children stay in sync.
-
-Why local context (not global state):
-
-- The gallery is a descendant of the wrapper, so local context naturally scopes
-  state per showcase instance.
-- Global state is best for sibling/remote blocks (e.g., filter + results),
-  which is not the case here.
-
-## Event Contract (Extensible)
-
-- Source must emit a bubbling CustomEvent with `detail.itemId`.
-- Wrapper listens on its root element for `sourceEventName`.
-- Each source item must have a stable `itemId`.
-- The item block must expose `showcaseMediaId`.
-
-## Example Extension (Tabs)
-
-Goal: use `fs-blocks/tabs-interactive` as the source instead of the accordion.
-
-1. Add showcase media attributes to the tab item block (same as accordion item).
-2. When a tab is activated, dispatch a bubbling event with `detail.itemId`.
-3. Set the wrapper `sourceEventName` to the tabs event.
-
-Sample event dispatch (tabs item view.js):
-
-```js
-const event = new CustomEvent( 'shown.fs.tabs', {
-	bubbles: true,
-	detail: { itemId: context.itemId },
-} );
-ref.dispatchEvent( event );
-```
-
-Then set `sourceEventName` on the wrapper to `shown.fs.tabs`.
+[Tabs](../tabs-interactive/README.md) already emits `shown.fs.tabs` with `detail.itemId` set to the selected tab ID. The PHP collector currently reads only accordion items. Supporting tabs as a source would require storing tab media, collecting it on the server under the same IDs and selecting the tabs event. Changing `sourceEventName` alone cannot supply the media.
 
 ## Server-rendered gallery context
 

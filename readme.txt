@@ -4,24 +4,26 @@ Tags: gutenberg, blocks, interactivity, editor
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Extends core blocks with token-driven classes, responsive width controls, and interactive block behavior.
+Adds responsive controls and theme-defined utilities to core blocks, plus interactive blocks such as accordions, tabs and modals.
 
 == Description ==
 
 Fancy Squares - Core Block Enhancements extends selected core blocks and provides optional custom blocks with WordPress Interactivity API features.
 
+Version 2.0.0 targets new installations on WordPress 7.2 or later. Before upgrading an existing site, convert old utility classes and column width attributes in saved content and update matching theme CSS. The plugin does not migrate content automatically.
+
 Highlights:
-* Token-driven class controls for supported core blocks.
+
+* Native WordPress spacing and alignment with optional theme-defined utility controls.
 * Interactive custom blocks including accordion, tabs, content showcase, carousel, and modal.
 * Conditional frontend runtime and style loading based on rendered block usage.
 * Utilities stylesheet mode control in Settings > Fancy Squares Blocks.
 
-Note:
-* Carousel functionality currently uses the Swiper library loaded from jsDelivr CDN with SRI and crossorigin attributes.
+Carousels load the Swiper library from jsDelivr.
 
 == Installation ==
 
@@ -40,7 +42,17 @@ Yes. Custom blocks are available and can be enabled from Settings > Fancy Square
 
 No. Frontend runtime and styles are conditionally loaded based on rendered block features and classes.
 
+== Upgrade Notice ==
+
+= 2.0.0 =
+Requires WordPress 7.2+. Convert old utility classes and column width attributes in saved content and update matching theme CSS before upgrading. No automatic migration.
+
 == Changelog ==
+
+= 2.0.0 =
+* Use WordPress viewport settings for responsive spacing and column widths.
+* Configure optional fs- utilities, extra breakpoints and block controls through theme.json at build time.
+* Render initial tab and gallery selections on the server.
 
 = 1.3.1 =
 * Added responsive Image padding and optional poster preloading for video Covers.

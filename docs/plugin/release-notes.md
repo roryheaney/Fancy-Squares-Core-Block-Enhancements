@@ -1,28 +1,28 @@
 # Release Notes
 
-## Unreleased
+## 2.0.0 (unreleased)
+
+**Upgrade notice.** This version targets new installations on WordPress 7.2 or later. Convert old utility classes and column width attributes in saved content and update matching theme CSS before upgrading. The plugin does not migrate existing posts.
 
 ### Added
 
-- [Theme configuration](theme-configuration.md) and a [complete example](../../examples/theme.json) for custom utilities, additional breakpoints and block-specific controls.
-- WordPress 7.2 responsive styles for native spacing and plugin controls. Column presets and optional utilities use the active theme's mobile and tablet limits.
-
-### Fixed
-
-- Explicit column widths take precedence over automatic stacking. Padding stays inside the selected width.
-- The regression gate no longer audits stale or missing compiled CSS before its own build. Class coverage remains enforced after compilation and through the standalone command.
+- Use [theme configuration](theme-configuration.md) and the [example theme.json](../../examples/theme.json) to select utility groups, extra breakpoints and per-block controls.
+- Use the WordPress viewport selector for responsive spacing and column widths. Choose any additional theme breakpoint in the default view with **Width breakpoint**.
 
 ### Changed
 
-- New-build-only cleanup: removed retired Content Wrapper ordering/self-alignment attributes and the unused implicit full-spacing schema fallback.
-- Core enhancement registration now includes only active configurations; heading, list, list-item, and buttons remain standard WordPress blocks without empty plugin wrappers.
-- New installations use descriptive `fs-` utility names. There is no conversion of saved short classes. Update matching theme CSS before using this version on an existing site.
-- Use native Dimensions and Layout for standard controls. Theme-defined utilities can extend the inspector per block.
-- Carousel editor scrolling no longer uses child-count state and duplicate scrollbar helper classes; preview classes, IDs, saved content, and frontend behavior are retained.
-- Accordion actions import the supported WordPress 6.9 Interactivity API directly, retaining their synchronous event wrappers and keyboard behavior.
-- Custom blocks register from compiled metadata only; removed the raw-source path fallback and resolver closure.
-- Removed the unused `pkg` executable-packager dependency. Plugin ZIP generation continues through `wp-scripts`.
-- Updated block inventories, extension examples, and theme-derived width-tab documentation. The plan and verification record are in [New-build KISS cleanup plan](kiss-cleanup-plan.md).
+- Use native Dimensions and Layout controls for standard spacing and alignment. Optional utilities use descriptive `fs-` class names.
+- Tabs, Advanced Dropdown and Showcase galleries render their initial selections on the server. Each Showcase passes its selection through scoped block context.
+- The build regenerates theme-specific token files locally. Git tracks the generator and default inputs.
+- `npm run plugin-zip` checks versions and builds with `wp-scripts`. The packaging script uses `fast-glob` and `adm-zip` to assemble the release from the `package.json` file list.
+
+## 1.3.1
+
+- Added responsive Image padding and optional poster preloading for video Covers.
+- Placed Play/Pause before carousel slides and disabled autoplay, arrows and dots for fewer than two slides.
+- Limited core extension registration to configured blocks and removed the implicit full-spacing schema and retired Content Wrapper attributes.
+- Registered custom blocks from compiled metadata and moved the class coverage audit after compilation.
+- Simplified carousel editor scrolling and accordion action imports. See the [archived cleanup plan](kiss-cleanup-plan.md) for the implementation and verification record.
 
 ## 1.2.0 - 2026-06-30
 

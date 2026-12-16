@@ -38,7 +38,9 @@ For per-theme utility groups, follow [Theme configuration](theme-configuration.m
 3. Render `<BlockEdit {...props} />` in `edit.js`.
 4. Use `generateClassName()` and sync to `additionalClasses`.
 5. Output sanitized classes in `render.php`.
-6. Add `BLOCK_CONFIG` entry.
+6. Add the block to `BLOCK_CONFIG` in `src/config/blockConfig.js`.
+7. In `inc/blocks.php`, add a standalone block's slug, name, label, description and compiled path to `fs_core_enhancements_get_custom_blocks()`. For a child registered with its parent, list its slug under that parent in `fs_core_enhancements_get_child_block_slugs()` instead.
+8. Run `npm run build`, enable the block in **Settings > Fancy Squares Blocks** and verify its editor and frontend output.
 
 `generateAttributes()` uses the supplied configuration object, defaulting to an
 empty configuration. Only configured spacing and class families are registered;

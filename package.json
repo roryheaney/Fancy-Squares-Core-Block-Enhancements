@@ -1,7 +1,7 @@
 {
 	"name": "fancy-squares-core-enhancements",
-	"version": "1.3.1",
-	"description": "Extends core blocks with custom classes and dropdowns",
+	"version": "2.0.0",
+	"description": "Extends WordPress blocks with responsive controls, theme-defined utilities and interactive blocks.",
 	"author": "Rory Heaney",
 	"license": "GPL-2.0-or-later",
 	"keywords": [
@@ -54,7 +54,7 @@
 		"check:regression-quality:plugin": "node scripts/check-regression-quality.mjs",
 		"format": "wp-scripts format",
 		"lint:css": "wp-scripts lint-style",
-		"lint:js": "wp-scripts lint-js",
+		"lint:js": "npm run tokens:site && wp-scripts lint-js",
 		"lint:php": "node scripts/lint-php.mjs",
 		"lint:md": "wp-scripts lint-md-docs",
 		"lint:pkg-json": "wp-scripts lint-pkg-json",

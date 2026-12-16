@@ -4,7 +4,7 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 
 ## Current Version
 
--   `1.3.1`
+-   `2.0.0`
 
 ## Requirements
 
@@ -15,8 +15,8 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 ## Quick Start
 
 1. Use Node 20 (`nvm use` if applicable).
-2. Install dependencies: `npm install`
-3. Build assets: `npm run build`
+2. Install dependencies with `npm ci`.
+3. Run `npm run build` to generate tokens and compile assets. Without a configured theme, this uses the bundled defaults.
 4. Activate the plugin.
 5. (Optional) Enable custom blocks in **Settings > Fancy Squares Blocks**.
 6. In the editor, use the inspector panels on supported blocks.
@@ -33,7 +33,7 @@ Extend core blocks with token-driven classes, responsive width controls, and int
 
 -   Frontend runtime (`build/frontend.js`) is loaded only when required by rendered blocks.
 -   Frontend style bundle (`build/frontend-styles.css`) is loaded only when required by rendered classes/features.
--   Frontend asset handles are registered on `init` so render-time conditional enqueues work before `wp_head()` in block themes.
+-   The plugin registers base frontend assets on `init`. When a block needs responsive CSS, it enqueues viewport styles with the active theme's media queries.
 -   All native `<video>` elements in rendered blocks receive `controlsList="nodownload"`, `disablePictureInPicture`, and context-menu suppression independently of lazy loading. These are best-effort UI deterrents, not download protection: browsers may ignore them, and Firefox's Shift + right-click bypasses context-menu suppression. Videos outside block rendering and iframe players are unaffected.
 -   Native Cover background videos automatically receive `tabindex="-1"`, `aria-hidden="true"`, and a keyboard-accessible SVG Pause Motion / Play Motion control as the Cover's first child. Its `aria-label` follows the playback action. A decorative spinner appears only during initial autoplay loading and disappears when the video is ready or the visitor interacts; later Play/Pause clicks and buffering do not show it again. Clicking Pause cancels pending playback and deferred lazy autoplay. Paused preloading does not show the spinner. The plugin supplies the control's positioning, icon states, 44px target, spinner, and keyboard-focus styles; the active theme can override its appearance through its color tokens and styles. Image backgrounds, nested content videos, and iframe embeds are unchanged.
 -   Native Cover video embeds take priority over saved plugin embeds. The editor hides the plugin media panel for native embeds and keeps the saved plugin URL.
@@ -71,18 +71,19 @@ For production, point `FS_THEME_JSON_PATH` at the theme's real `theme.json` befo
 ## Documentation Map
 
 -   User usage and block behavior: [docs/plugin/user-guide.md](docs/plugin/user-guide.md)
--   Frontend bundles, enqueue triggers, class matrix, and troubleshooting: [docs/plugin/frontend-assets-and-classes.md](docs/plugin/frontend-assets-and-classes.md)
+-   Frontend bundles, enqueue triggers, utility modes and troubleshooting: [docs/plugin/frontend-assets-and-classes.md](docs/plugin/frontend-assets-and-classes.md)
 -   Block extension architecture and implementation workflows: [docs/plugin/developer-guide.md](docs/plugin/developer-guide.md)
 -   Build scripts and token source pipeline: [docs/plugin/build-and-tokens.md](docs/plugin/build-and-tokens.md)
 -   Class-family registry and baseline fixtures: [docs/plugin/class-families.md](docs/plugin/class-families.md)
 -   Responsive utility coverage and breakpoint configuration: [Theme configuration](docs/plugin/theme-configuration.md)
 -   Maintenance and regression policy: [docs/plugin/maintenance-regression-policy.md](docs/plugin/maintenance-regression-policy.md)
--   Release notes: [docs/plugin/release-notes.md](docs/plugin/release-notes.md)
+-   Block events and integration guides for [Accordion](src/blocks/accordion-interactive/README.md), [Tabs](src/blocks/tabs-interactive/README.md), [Modal](src/blocks/modal/README.md) and [Content Showcase](src/blocks/content-showcase/README.md).
+-   [Release notes](docs/plugin/release-notes.md)
 
 ## Supported Blocks (Grouped)
 
--   Core extension blocks: `core/paragraph`, `core/columns`, `core/column`, `core/cover`, `core/image`. The example theme also enables utility controls on `core/group`.
--   Core filter-enhanced blocks: `core/video`, `core/button`, `core/image`
+-   Built-in extension controls apply to `core/paragraph`, `core/columns`, `core/column` and `core/cover`. The example theme adds utility controls to `core/group` and `core/image` as well.
+-   Block-specific filters enhance `core/columns`, `core/cover`, `core/video`, `core/button` and `core/image`. Image supports native padding and loading controls without a custom theme configuration.
 -   Custom FS blocks: `fs-blocks/*` family (for example accordion, tabs, content showcase, carousel, modal, alert, content wrapper)
 
 For full per-block behavior and control details, use [docs/plugin/user-guide.md](docs/plugin/user-guide.md).
@@ -105,7 +106,7 @@ import { BLOCK_CONFIG } from '../config/blockConfig';
 
 registerBlockExtension( 'core/paragraph', {
 	extensionName: 'custom-paragraph',
-	attributes: generateAttributes( BLOCK_CONFIG[ 'core/paragraph' ] || {} ),
+	attributes: generateAttributes( BLOCK_CONFIG[ 'core/paragraph' ] ),
 	Edit: BlockEdit,
 	classNameGenerator: ( attrs ) =>
 		generateClassName( attrs, 'core/paragraph', BLOCK_CONFIG ),
@@ -116,16 +117,12 @@ registerBlockExtension( 'core/paragraph', {
 
 See the [complete theme example](examples/theme.json) and the [build guide](docs/plugin/theme-configuration.md). Configure extra controls in the theme rather than editing generated JavaScript or SCSS.
 
-## Release Notes
-
--   Current and historical release notes: [docs/plugin/release-notes.md](docs/plugin/release-notes.md)
-
 ## Troubleshooting: Class In Editor, Not On Frontend
 
 1. Confirm whether the class family belongs to `frontend-styles` or `utilities`.
 2. Confirm rendered markup includes the expected class token.
-3. Confirm Utilities mode is not `off` when using utility-style classes.
-4. Confirm frontend asset handles register on `init`, not `wp_enqueue_scripts`.
+3. For plugin-provided utility CSS, choose **Editor + front end** (`both`) in **Settings > Fancy Squares Blocks**.
+4. Check that the base frontend assets register on `init`.
 5. Confirm your theme outputs `wp_footer()`.
 
 Use the full checklist in [docs/plugin/frontend-assets-and-classes.md](docs/plugin/frontend-assets-and-classes.md#quick-troubleshooting).

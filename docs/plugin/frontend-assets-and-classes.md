@@ -1,53 +1,44 @@
 # Frontend Assets and Classes
 
-## Bundles
+## What loads on a page
 
-- `build/frontend.js`: runtime for interactive frontend behaviors
-- `build/frontend-styles.css`: frontend style bundle for specific class families/features
-- `build/utilities.css`: generated utility classes (spacing/display/flex/gap/position/z-index/blend)
+`inc/assets.php` registers the base frontend handles on `init`. Its `render_block` filter checks block attributes and rendered markup. This lets block themes enqueue assets while building the template before `wp_head()`.
 
-## Enqueue Model
+| Asset | When the plugin requests it |
+| --- | --- |
+| `frontend-styles.css` | A matching class, Alert, Dynamic Picture, Carousel, a Video with a custom play button, or a native Cover background video outside plugin embed mode. |
+| `utilities.css` | A matching utility token with utilities set to **Editor + front end**. |
+| `frontend.js` | Carousel, Accordion Item, Showcase Gallery, Video with lazy loading or a custom play button, or Cover with a native background video or lazy loading outside plugin embed mode. |
+| Swiper CSS and JS | Carousel. The plugin registers the CDN assets with integrity and crossorigin data. |
 
-Frontend asset handles are registered on `init`, and conditionally enqueued during block rendering.
+The plugin loads compiled bundles as needed. A matching class can load the entire bundle. It does not compile a separate stylesheet per page. Interactive blocks also declare their own script modules in `block.json`.
 
-This timing matters for block themes. WordPress builds block-template HTML before `wp_head()` so rendered blocks can add scripts and styles for the head. Because the conditional checks run from `render_block`, the handles must already be registered before `wp_enqueue_scripts` runs. If registration moves back to `wp_enqueue_scripts`, pages can render the expected class tokens while missing `build/frontend-styles.css` or `build/utilities.css`.
+`inc/assets-token-detection.php` matches tokens against `data/class-families.json`. Native padding and margin values alone do not trigger utilities. The [class family guide](class-families.md) explains the manifest and audit fixtures.
 
-Relevant code:
+## Utility CSS modes
 
-- Registration: `inc/assets.php` (`fs_core_enhancements_register_frontend_assets`)
-- Conditional detection: `inc/assets.php` (`fs_core_enhancements_maybe_enqueue_frontend_runtime`)
-- Frontend style token matcher: `fs_core_enhancements_is_frontend_style_token()`
-- Utility token matcher: `fs_core_enhancements_is_utility_token()`
+Choose **Load Utilities CSS** in **Settings > Fancy Squares Blocks**. The option `fs_core_enhancements_utilities_css` affects the plugin's utility stylesheets. Controls and saved classes remain available.
 
-`core/cover` embed mode (`useEmbedBackground`) is rendered server-side in `inc/render-filters/cover.php` and does not require frontend runtime JS.
+| Setting | Editor | Front end |
+| --- | --- | --- |
+| Editor + front end (`both`, default) | Loaded | Loaded when a utility token matches |
+| Editor only (`editor`) | Loaded | Site supplies the CSS |
+| Off (`off`) | Site supplies the CSS | Site supplies the CSS |
 
-Canonical registry for these families:
-
-- `data/class-families.json`
-- `data/class-family-baseline.snapshot.json`
-- Runtime matchers read manifest entries directly (no separate hardcoded regex fallback list).
-
-## Utility Mode Default
-
-Utilities mode now defaults to `both` (Editor + front end).
-
-- Setting key: `fs_core_enhancements_utilities_css`
-- Allowed values: `off`, `editor`, `both`
-- Admin UI: **Settings > Fancy Squares Blocks**
+`inc/admin.php` applies this choice in the editor. Column widths and other styles in `frontend-styles.css` load independently.
 
 ## Responsive styles
 
-- `frontend-styles.css` supplies column widths, Cover bleed, alert variants and picture borders. `_block-utilities.scss` contains the alert, border and radius rules.
-- `utilities.css` supplies optional `fs-` utility classes, including spacing for RichText spans.
-- Tablet and Mobile stylesheets use `wp_get_viewport_media_queries()` for both editor and frontend. Extra theme minimum widths are compiled into the base stylesheets.
-- `fs-column-width-6` spans half a row. `fs-column-width-mobile-12` overrides the width on mobile. The parent wraps automatically when a direct child has a width class.
+The base stylesheets include the default rules and any extra minimum widths compiled from the theme. For Tablet and Mobile, `fs_core_enhancements_enqueue_viewport_styles()` enqueues separate files using the media queries returned by `wp_get_viewport_media_queries()` for the active theme.
+
+- A rendered `core/column` containing `fs-column-width-` requests the available `columns-tablet.css` and `columns-mobile.css` stylesheets. The editor loads column viewport styles with `index.css`.
+- When the plugin loads utilities, it also requests the available `utilities-tablet.css` and `utilities-mobile.css` stylesheets. Each file depends on the base utilities stylesheet.
+- For example, `fs-column-width-6` spans half a row. `fs-column-width-mobile-12` changes it to a full row on Mobile. See [Theme configuration](theme-configuration.md) for breakpoint examples and limitations.
 
 ## Quick Troubleshooting
 
-If a class appears in the editor but not on frontend:
-
-1. Confirm the class family exists in `data/class-families.json` and is mapped to the expected matcher function.
-2. Confirm utilities mode is not `off` when using utility-style classes.
-3. Confirm rendered markup contains the expected class token.
-4. Confirm frontend asset handles are registered before `render_block` detection needs them; registration belongs on `init`, not `wp_enqueue_scripts`.
-5. Confirm the page theme calls `wp_footer()` (late style printing still depends on core hooks).
+1. Check whether the class belongs to the frontend styles or utilities in `data/class-families.json`.
+2. For plugin-provided utility CSS on the front end, select **Editor + front end** (`both`).
+3. Check that the rendered class matches a selector in the deployed build and that its media query applies at the current width.
+4. Check the base registrations on `init` and conditional requests during `render_block` in `inc/assets.php`.
+5. Verify that the theme calls `wp_head()` and `wp_footer()` so WordPress can print enqueued assets.

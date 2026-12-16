@@ -11,8 +11,11 @@ coverage
 # Compiled binary addons (https://nodejs.org/api/addons.html)
 build/Release
 
-# Build output (release artifact)
+# Build outputs, including theme-specific tokens
 build/
+/src/config/generated/framework-tokens.js
+/src/styles/generated/_framework-tokens.scss
+/data/utility-classes/generated-spacing-options.js
 
 # Dependency directories
 node_modules/
@@ -26,7 +29,7 @@ node_modules/
 # Output of `npm pack`
 *.tgz
 
-# Output of `wp-scripts plugin-zip`
+# Output of `npm run plugin-zip`
 *.zip
 
 # dotenv environment variables file

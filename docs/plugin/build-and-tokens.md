@@ -8,9 +8,10 @@
 - `npm run build`: run `tokens:site`, compile assets, remove style-entry JS stubs, run class coverage audit.
 - `npm run build:ci`: CI-safe build/token pipeline.
 - `npm run start`: watch mode (runs `tokens:site` first).
-- `npm run prune:style-stubs`: remove `frontend-styles.js` and `utilities.js` build stubs.
+- `npm run prune:style-stubs`: remove the JavaScript stubs for the style-only entries, including the Mobile and Tablet bundles.
 - `npm run audit:class-coverage`: fail if selectable/supported classes lack CSS coverage or enqueue-family detection.
-- `npm run lint:all`: source lint and core regression checks, without requiring compiled CSS.
+- `npm run lint:js`: generate the imported token files before ESLint resolves modules, including on a clean checkout.
+- `npm run lint:all`: run JavaScript and other source checks plus core regression checks without requiring compiled CSS.
 
 `npm run regression:gate` can start without `build/`: it lints source, builds
 assets, audits their class coverage, and runs plugin-wide regression checks.
@@ -26,6 +27,18 @@ against `package.json`. It then runs `npm run build` and packages the files
 matched by the `files` patterns in `package.json` under the plugin slug.
 Keep the numbered JavaScript chunks and block-level RTL styles. Only
 `data/class-families.json` is read from `data/` at runtime.
+
+## Reproducible builds
+
+A clean checkout with no theme configured uses `data/style-tokens.default.json`.
+Run `npm ci` and `npm run build` to recreate the generated files listed below.
+Git ignores those outputs so building for a site cannot change the checked-in defaults.
+Commit changes to the inputs or generator instead. Rebuild after switching themes.
+
+Run one command that generates tokens at a time per checkout. Builds, `lint:js`,
+`lint:all` and `regression:gate` write the same token files. A second shell with a
+different theme can replace a watcher's inputs. Stop the watcher before linting,
+building or packaging. Use separate checkouts for simultaneous builds.
 
 ## Token Source Order
 

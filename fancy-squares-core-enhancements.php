@@ -2,8 +2,8 @@
 
 /**
  * Plugin Name: Fancy Squares - Core Block Enhancements
- * Description: Adds additional classes and unique dropdowns to core blocks (heading, paragraph, list, button, columns, etc.).
- * Version: 1.3.1
+ * Description: Adds responsive controls and theme-defined utilities to core blocks, plus interactive blocks such as accordions, tabs and modals.
+ * Version: 2.0.0
  * Requires at least: 7.2
  * Tested up to: 7.2
  * Requires PHP: 7.4

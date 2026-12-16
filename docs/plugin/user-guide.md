@@ -25,7 +25,8 @@ Use native Dimensions for padding and margin. **Negative margins** sets the nati
 ### Block-specific toggles
 
 - List Settings: adds list semantics to `core/columns` and `core/column`
-- Media Settings: lazy video loading, custom play overlay, forced image lazy-loading opt-out
+- **Video Settings** offers **Lazy Load Video** and **Use custom play button**.
+- **Image Settings** and **Cover Settings** offer **Disable forced image lazy loading**. Cover also offers **Lazy Load Video** when plugin embed mode is off.
 - For a Cover with an image or uploaded video, enable **Use embed background** and paste a YouTube or Vimeo URL. When you select a native WordPress video embed, WordPress controls the player and the plugin hides its Cover panel. Switching back to an image or uploaded video restores the saved plugin settings.
 - Cover reduced motion: for native video Covers, **Support reduced motion** appears directly below **Lazy Load Video** in **Cover Settings**, defaults to enabled, and can be disabled independently for each Cover
 - Modal Settings: converts `core/button` into a modal trigger
@@ -113,7 +114,7 @@ Accordions automatically respect `prefers-reduced-motion`; no new block setting 
 - Existing active-item state, classes, keyboard navigation, focus behavior, and show/hide event cancellation are preserved. The `shown.fs.accordion` and `hidden.fs.accordion` completion events still fire.
 - The preference is checked for each transition. Changes while browsing apply to subsequent interactions; normal-motion visitors retain the existing 0.35-second height animation and transition fallback.
 - The Cover's manual page-motion pause also disables height transitions. If it changes during an active transition, that transition completes immediately with its existing state updates and completion event; clearing the flag restores animation only when the operating system allows it.
-- Rapid toggles and switching between panels do not retain a temporary `collapsing` state after a reduced-motion interaction completes.
+- Rapid toggles and switching between panels do not retain a temporary `fs-transitioning` state after a reduced-motion interaction completes.
 
 To verify, enable reduced motion in the operating system or set Firefox's `ui.prefersReducedMotion` Number preference to `1`, then open, close, and switch accordion panels. Expect immediate completion, correct expanded state, and unchanged keyboard navigation. Set it to `0` to compare the normal animation.
 

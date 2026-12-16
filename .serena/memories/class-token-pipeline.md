@@ -1,15 +1,7 @@
 # Class/Token Pipeline
 
-How framework tokens flow from theme.json through generation scripts into editor controls and CSS output. This is the backbone of the token-driven class system.
+See [Build and tokens](../../docs/plugin/build-and-tokens.md) for source precedence, environment variables and build commands. `scripts/generate-style-tokens.mjs` creates three Git-ignored files before compilation.
 
-## Token generation flow
-
-**Source resolution** (in `scripts/generate-style-tokens.mjs`):
-```
---theme-json-path (CLI arg) → FS_THEME_JSON_PATH (env) → local plugin theme.json → data/style-tokens.default.json
-```
-
-**Generated outputs** (run via `npm run tokens:site` or as part of `npm run build`):
 1. `src/config/generated/framework-tokens.js` supplies spacing, breakpoint keys, option sets and block controls.
 2. `src/styles/generated/_framework-tokens.scss` supplies matching Sass maps.
 3. `data/utility-classes/generated-spacing-options.js` supplies spacing and custom class options.
@@ -32,10 +24,7 @@ RichText inline token editing — lets users apply framework classes to `<span>`
 - `EditSpan` component — modal UI with token fields per category + color pickers. Palette-first color controls (CSS custom property names) with custom value entry.
 - Registered via `registerFormatType` from `@wordpress/rich-text`.
 
-**Invariants** (from AGENTS.md):
-- Preserve unknown existing classes and inline style declarations when updating a span.
-- Maintain structured selectors for token classes (no regression to raw free-form editing).
-- Color controls are palette-first with optional custom value entry.
+Follow the [span format rules](../../AGENTS.md#span-format-rules) when changing these controls.
 
 ## Cross-references
 - `mem:block-extensions-system` — how `BLOCK_CONFIG` drives attribute generation which this system reverses in `generateClassName`.
